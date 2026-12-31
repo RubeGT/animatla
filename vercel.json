@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/v2/(.*)",
-      "destination": "/api/nakama/$1"
+      "destination": "/api/nakama?path=/v2/$1"
     }
   ]
 }
