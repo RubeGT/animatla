@@ -26,6 +26,8 @@ export function getConfig() {
 
   return {
     serverKey,
+    // Optional separate key for admin currency grants. Defaults to serverKey.
+    adminKey: process.env.ADMIN_KEY || serverKey,
     jwtSecret,
     upstashUrl: (process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/+$/, ''),
     upstashToken: process.env.UPSTASH_REDIS_REST_TOKEN || '',

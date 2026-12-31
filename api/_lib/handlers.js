@@ -228,6 +228,7 @@ async function createUser(store, cfg, { vars = {}, customId = null, username = '
     user.metadata = JSON.stringify({ isDeveloper: true });
   }
   await store.setJson(userKey(user.id), user);
+  await store.zadd('ac:all:users', 0, user.id);
 
   // Default inventory = free gorilla bundle so the default avatar validates.
   // AvatarItemUtil.IsItemOwned resolves leaf parts to their parent bundle.
@@ -688,6 +689,81 @@ async function runRpc(ctx, id) {
   }
 }
 
+// Admin helpers: give specific players coins (softCurrency) or gems (hardCurrency).
+function requireAdmin(ctx) {
+  const { req, cfg, query } = ctx;
+  const key = query.get('key') || req.headers['x-admin-key'] || '';
+  const authorized =
+    (typeof key === 'string' && key !== '' && key === cfg.adminKey) ||
+    checkBasicAuth(req.headers.authorization, cfg.adminKey);
+  if (!authorized) throw new ApiError(401, 'invalid admin key', 16);
+}
+
+async function findPlayer(store, selector) {
+  if (typeof selector !== 'string' || !selector.trim()) return null;
+  const id = selector.trim();
+  let userId = (await store.getJson(userKey(id))) ? id : null;
+  if (!userId) userId = await store.get(`ac:custom:${id}`);
+  if (!userId) userId = await store.get(`ac:device:${id}`);
+  if (!userId) {
+    const ids = await store.zrange('ac:all:users', 0, -1);
+    const raws = await store.pipeline(ids.map((uid) => ['GET', userKey(uid)]));
+    for (const raw of raws) {
+      if (!raw) continue;
+      const candidate = JSON.parse(raw);
+      if (candidate.username && candidate.username.toLowerCase() === id.toLowerCase()) {
+        userId = candidate.id;
+        break;
+      }
+    }
+  }
+  return userId ? await store.getJson(userKey(userId)) : null;
+}
+
+async function adminListPlayers(ctx) {
+  requireAdmin(ctx);
+  const { store } = ctx;
+  const ids = await store.zrange('ac:all:users', 0, -1);
+  const raws = await store.pipeline(ids.map((uid) => ['GET', userKey(uid)]));
+  return raws.filter(Boolean).map((raw) => {
+    const user = JSON.parse(raw);
+    const wallet = parseWallet(user);
+    return {
+      user_id: user.id,
+      username: user.username || '',
+      custom_id: user.customId || '',
+      softCurrency: wallet.softCurrency,
+      hardCurrency: wallet.hardCurrency,
+    };
+  });
+}
+
+async function adminGrant(ctx) {
+  requireAdmin(ctx);
+  const { store, query, method } = ctx;
+  const params = Object.fromEntries(query.entries());
+  if (method === 'POST') {
+    Object.assign(params, parseObject(await readBody(ctx.req)));
+  }
+  const user = await findPlayer(store, params.user || params.user_id);
+  if (!user) throw new ApiError(404, 'player not found', 5);
+
+  const wallet = parseWallet(user);
+  const isSet = params.set === true || params.set === 'true' || params.set === '1';
+  for (const [field, key] of [['coins', 'softCurrency'], ['gems', 'hardCurrency']]) {
+    if (params[field] == null || params[field] === '') continue;
+    const amount = Number(params[field]);
+    if (!Number.isFinite(amount)) throw new ApiError(400, `invalid ${field}`, 3);
+    wallet[key] = Math.max(0, isSet ? Math.trunc(amount) : wallet[key] + Math.trunc(amount));
+  }
+  const updated = await saveWallet(store, user, wallet);
+  return {
+    user_id: user.id,
+    username: user.username || '',
+    wallet: updated,
+  };
+}
+
 export async function handleRequest(ctx) {
   const { method, path, query } = ctx;
   await ensureSeed(ctx.store, ctx.cfg);
@@ -727,6 +803,10 @@ export async function handleRequest(ctx) {
     const result = await runRpc(ctx, id);
     return { payload: typeof result === 'string' ? result : JSON.stringify(result) };
   }
+
+  // Admin: list players / grant gems or coins to a specific player
+  if (method === 'GET' && path === '/v2/admin/players') return adminListPlayers(ctx);
+  if ((method === 'GET' || method === 'POST') && path === '/v2/admin/grant') return adminGrant(ctx);
 
   // Health check
   if (method === 'GET' && (path === '/' || path === '/health' || path === '/v2/health' || path === '/api/nakama')) {

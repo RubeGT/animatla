@@ -12,7 +12,7 @@ process.env.STARTING_SOFT_CURRENCY ||= '1000';
 process.env.STARTING_HARD_CURRENCY ||= '1000';
 process.env.DAILY_REWARD_COOLDOWN_HOURS ||= '24';
 
-const { default: handler } = await import('../api/nakama/[...path].js');
+const { default: handler } = await import('../api/nakama.js');
 
 const server = http.createServer((req, res) => {
   const chunks = [];
@@ -78,9 +78,15 @@ async function call(method, path, { body, auth = 'bearer', query = '' } = {}) {
   return { status: res.status, json, text };
 }
 
-// Nakama .NET RpcAsync sends the payload as a JSON string inside the JSON body.
+// Nakama .NET RpcAsync sends the payload as a JSON string inside the JSON body,
+// and expects {"payload": "<JSON string>"} back.
 function rpcPayload(obj) {
   return JSON.stringify(JSON.stringify(obj));
+}
+
+function rpcData(r) {
+  if (typeof r.json?.payload !== 'string') return null;
+  try { return JSON.parse(r.json.payload); } catch { return null; }
 }
 
 function check(name, cond, detail) {
@@ -179,7 +185,9 @@ try {
 
   // 10. clientBootstrap
   r = await call('POST', '/v2/rpc/clientBootstrap', { body: rpcPayload({}) });
-  check('clientBootstrap', r.status === 200 && r.json.updateType === 'None' && r.json.photonAppID && r.json.photonVoiceAppID && r.json.eligibleForDailyReward === true, r.text);
+  check('clientBootstrap payload wrapper', r.status === 200 && typeof r.json.payload === 'string', r.text);
+  const bootstrap = rpcData(r);
+  check('clientBootstrap', bootstrap?.updateType === 'None' && bootstrap?.photonAppID && bootstrap?.photonVoiceAppID && bootstrap?.eligibleForDailyReward === true, r.text);
 
   // 11. avatar.update with default gorilla parts (validates parent ownership)
   const defaultAvatar = {
@@ -195,18 +203,18 @@ try {
     accessories: [],
   };
   r = await call('POST', '/v2/rpc/avatar.update', { body: rpcPayload(defaultAvatar) });
-  check('avatar.update default', r.status === 200 && r.json.succeeded === true && r.json.errorCode === 'None', r.text);
+  check('avatar.update default', r.status === 200 && rpcData(r)?.succeeded === true && rpcData(r)?.errorCode === 'None', r.text);
   const unownedAvatar = { ...defaultAvatar, head: 'bp_head_cat' };
   r = await call('POST', '/v2/rpc/avatar.update', { body: rpcPayload(unownedAvatar) });
-  check('avatar.update rejects unowned', r.status === 200 && r.json.succeeded === false && r.json.errorCode === 'ItemsMissing', r.text);
+  check('avatar.update rejects unowned', r.status === 200 && rpcData(r)?.succeeded === false && rpcData(r)?.errorCode === 'ItemsMissing', r.text);
 
   // 12. reward.claim (daily)
   r = await call('POST', '/v2/rpc/reward.claim', { body: rpcPayload({ rewardID: 'daily' }) });
-  check('reward.claim daily', r.status === 200 && r.json.succeeded === true, r.text);
+  check('reward.claim daily', r.status === 200 && rpcData(r)?.succeeded === true, r.text);
   r = await call('POST', '/v2/rpc/reward.claim', { body: rpcPayload({ rewardID: 'daily' }) });
-  check('reward.claim too early', r.json.succeeded === false && r.json.errorCode === 'RewardTooEarly', r.text);
+  check('reward.claim too early', rpcData(r)?.succeeded === false && rpcData(r)?.errorCode === 'RewardTooEarly', r.text);
   r = await call('POST', '/v2/rpc/reward.claim', { body: rpcPayload({ rewardID: 'unknown' }) });
-  check('reward.claim unknown', r.json.errorCode === 'RewardNotFound', r.text);
+  check('reward.claim unknown', rpcData(r)?.errorCode === 'RewardNotFound', r.text);
 
   // 13. updateWalletSoftCurrency
   r = await call('POST', '/v2/rpc/updateWalletSoftCurrency', { body: rpcPayload({ amount: 25 }) });
@@ -216,9 +224,9 @@ try {
 
   // 14. purchase.avatarItems
   r = await call('POST', '/v2/rpc/purchase.avatarItems', { body: rpcPayload({ itemIDs: ['animal_gorilla'] }) });
-  check('purchase rejects owned item', r.json.succeeded === false && r.json.errorCode === 'AlreadyOwned', r.text);
+  check('purchase rejects owned item', rpcData(r)?.succeeded === false && rpcData(r)?.errorCode === 'AlreadyOwned', r.text);
   r = await call('POST', '/v2/rpc/purchase.avatarItems', { body: rpcPayload({ itemIDs: ['no_such_item'] }) });
-  check('purchase rejects unknown item', r.json.succeeded === false && r.json.errorCode === 'ItemNotFound', r.text);
+  check('purchase rejects unknown item', rpcData(r)?.succeeded === false && rpcData(r)?.errorCode === 'ItemNotFound', r.text);
 
   // Grant 500 gems through a Meta Quest product validation, then buy animal_cat (400).
   r = await call('POST', '/v2/rpc/purchase.validateMetaQuest', {
@@ -230,21 +238,42 @@ try {
       expiry: Math.floor(Date.now() / 1000) + 3600,
     }),
   });
-  check('purchase.validateMetaQuest', r.status === 200 && r.json.valid === true && r.json.id, r.text);
+  check('purchase.validateMetaQuest', r.status === 200 && rpcData(r)?.valid === true && rpcData(r)?.id, r.text);
   r = await call('GET', '/v2/account');
   check('gems granted', JSON.parse(r.json.wallet).hardCurrency === 1500, r.text);
 
   r = await call('POST', '/v2/rpc/purchase.avatarItems', { body: rpcPayload({ itemIDs: ['animal_cat'] }) });
-  check('purchase animal_cat', r.status === 200 && r.json.succeeded === true && r.json.inventoryAvatarItems?.includes('animal_cat'), r.text);
-  check('hard currency deducted', r.json.wallet.hardCurrency === 1100, r.text);
+  check('purchase animal_cat', r.status === 200 && rpcData(r)?.succeeded === true && rpcData(r)?.inventoryAvatarItems?.includes('animal_cat'), r.text);
+  check('hard currency deducted', rpcData(r)?.wallet?.hardCurrency === 1100, r.text);
   r = await call('POST', '/v2/rpc/purchase.avatarItems', { body: rpcPayload({ itemIDs: ['animal_frog', 'animal_pug', 'animal_gorilla'] }) });
-  check('purchase insufficient or owned', r.json.succeeded === false && ['AlreadyOwned', 'InsufficientFunds'].includes(r.json.errorCode), r.text);
+  check('purchase insufficient or owned', rpcData(r)?.succeeded === false && ['AlreadyOwned', 'InsufficientFunds'].includes(rpcData(r)?.errorCode), r.text);
 
   // 15. avatar.update with cat part newly owned via parent bundle
   r = await call('POST', '/v2/rpc/avatar.update', { body: rpcPayload({ ...defaultAvatar, head: 'bp_head_cat' }) });
-  check('avatar.update accepts cat part from bundle', r.json.succeeded === true && r.json.errorCode === 'None', r.text);
+  check('avatar.update accepts cat part from bundle', rpcData(r)?.succeeded === true && rpcData(r)?.errorCode === 'None', r.text);
 
-  // 16. Auth errors
+  // 16. Admin: list players and grant gems/coins to a specific player
+  r = await call('GET', '/v2/admin/players', { auth: 'none', query: `?key=${serverKey}` });
+  check('admin list players', r.status === 200 && r.json.some((p) => p.user_id === userId), r.text);
+  r = await call('GET', '/v2/admin/grant', {
+    auth: 'none',
+    query: `?key=${serverKey}&user=${userId}&gems=500&coins=250`,
+  });
+  check('admin grant gems + coins', r.status === 200 && r.json.wallet?.hardCurrency === 1600 && r.json.wallet?.softCurrency === 1375, r.text);
+  r = await call('POST', '/v2/admin/grant', { auth: 'none', query: `?key=${serverKey}`, body: { user: userId, gems: 100, set: true } });
+  check('admin set gems', r.status === 200 && r.json.wallet?.hardCurrency === 100, r.text);
+  r = await call('GET', '/v2/admin/grant', { auth: 'none', query: '?key=wrong&user=x&gems=1' });
+  check('admin bad key rejected', r.status === 401, r.text);
+
+  // 17. Vercel rewrite style (/v2/(.*) -> /api/nakama?path=/v2/$1)
+  r = await call('POST', '/api/nakama', {
+    auth: 'basic',
+    query: '?path=/v2/account/authenticate/device&create=true',
+    body: { id: `rewrite-device-${Date.now()}`, vars: {} },
+  });
+  check('rewrite-style auth path', r.status === 200 && r.json.token, r.text);
+
+  // 17. Auth errors
   r = await call('POST', '/v2/account/authenticate/device', { auth: 'none', body: { id: 'x' } });
   check('bad server key rejected', r.status === 401, r.text);
   r = await call('GET', '/v2/account', { auth: 'none' });
