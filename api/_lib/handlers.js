@@ -723,7 +723,9 @@ export async function handleRequest(ctx) {
     if (method === 'GET') {
       ctx.req.body = query.get('payload') || '';
     }
-    return runRpc(ctx, id);
+    // Nakama .NET ApiRpc expects {"payload": "<JSON string>"} (task.Result.Payload).
+    const result = await runRpc(ctx, id);
+    return { payload: typeof result === 'string' ? result : JSON.stringify(result) };
   }
 
   // Health check
