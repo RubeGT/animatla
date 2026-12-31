@@ -718,7 +718,7 @@ async function allUserIds(store) {
 
 async function findPlayer(store, selector) {
   if (typeof selector !== 'string' || !selector.trim()) return null;
-  const id = selector.trim();
+  const id = selector.trim().replace(/^Meta\s+/i, '');
   let userId = (await store.getJson(userKey(id))) ? id : null;
   if (!userId) userId = await store.get(`ac:custom:${id}`);
   if (!userId) userId = await store.get(`ac:device:${id}`);
@@ -743,16 +743,21 @@ async function adminListPlayers(ctx) {
   const { store, query } = ctx;
   const ids = await allUserIds(store);
   const raws = await store.pipeline(ids.map((uid) => ['GET', userKey(uid)]));
-  const named = raws.filter(Boolean).map((raw) => JSON.parse(raw)).filter((user) => user.displayName);
+  // Show Quest accounts only; hide editor/device-only logins.
+  // If Meta returned an empty display name, fall back to the Meta user ID.
+  const questPlayers = raws
+    .filter(Boolean)
+    .map((raw) => JSON.parse(raw))
+    .filter((user) => user.displayName || user.customId);
   if (query.get('full') === '1') {
-    return named.map((user) => ({
-      display_name: user.displayName,
+    return questPlayers.map((user) => ({
+      display_name: user.displayName || `Meta ${user.customId}`,
       user_id: user.id,
       softCurrency: parseWallet(user).softCurrency,
       hardCurrency: parseWallet(user).hardCurrency,
     }));
   }
-  return named.map((user) => user.displayName);
+  return questPlayers.map((user) => user.displayName || `Meta ${user.customId}`);
 }
 
 async function adminGrant(ctx) {

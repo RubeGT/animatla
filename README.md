@@ -85,7 +85,13 @@ To change shop prices or products, edit `api\_lib\catalog.js` and redeploy.
 
 ## Giving players gems or coins
 
-You can grant currency to a specific player from a browser (no in-game code needed):
+Open the click-and-slider admin page (no game rebuild needed):
+```
+https://your-url.vercel.app/admin.html
+```
+Enter your admin key, press **Load**, click a player, move the Coins/Gems sliders, and press **Grant**.
+
+Or use direct links:
 
 1. See player display names:
    ```
@@ -97,7 +103,7 @@ You can grant currency to a specific player from a browser (no in-game code need
    https://your-url.vercel.app/v2/admin/grant?key=wirefire11&user=PLAYER_NAME&gems=500&coins=200
    ```
 
-- `user` can be a display name from step 1, or a player ID / Meta user ID. Accounts with no display name (editor logins) are hidden from the list.
+- `user` can be a name from step 1, or a player ID / Meta user ID. Editor/device-only accounts are hidden from the list. If Meta returns an empty display name (common in App Lab dev mode), the Quest account shows as `Meta <MetaUserID>` until a display name is available.
 - `gems` and `coins` are **added** to their current balance. Add `&set=true` to set an exact balance instead.
 - The key is `ADMIN_KEY` if you set that Vercel env var, otherwise `NAKAMA_SERVER_KEY`.
 
