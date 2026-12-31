@@ -391,9 +391,10 @@ async function getAccount(ctx) {
 async function updateAccount(ctx) {
   const { store, user } = await requireUser(ctx);
   const body = parseObject(await readBody(ctx.req));
-  if (body.username != null) user.username = String(body.username);
-  if (body.display_name != null) user.displayName = String(body.display_name);
-  if (body.avatar_url != null) user.avatarUrl = String(body.avatar_url);
+  // Ignore empty values so a Meta SDK response with no name never wipes a saved display name.
+  if (body.username) user.username = String(body.username);
+  if (body.display_name) user.displayName = String(body.display_name);
+  if (body.avatar_url) user.avatarUrl = String(body.avatar_url);
   if (body.lang_tag != null) user.langTag = String(body.lang_tag);
   if (body.location != null) user.location = String(body.location);
   if (body.timezone != null) user.timezone = String(body.timezone);
