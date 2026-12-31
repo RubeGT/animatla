@@ -3,221 +3,481 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Animal Company — Give Gems / Coins</title>
+<title>Animal Company Admin</title>
 <style>
-  :root { color-scheme: dark; }
+  :root {
+    color-scheme: dark;
+    --bg: #0b0f17;
+    --bg2: #121826;
+    --panel: #151c2b;
+    --panel2: #192233;
+    --line: #27324a;
+    --text: #eef3fb;
+    --muted: #93a1ba;
+    --accent: #7c8cff;
+    --accent2: #4ee6c2;
+    --gold: #ffcc5c;
+    --gem: #6ee7ff;
+    --danger: #ff6b7a;
+    --good: #59d98a;
+    --shadow: 0 10px 30px rgba(0,0,0,.28);
+  }
   * { box-sizing: border-box; }
   body {
-    margin: 0; padding: 20px;
-    font: 15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    background: #11151c; color: #e8edf5;
+    margin: 0;
+    font: 14px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1000px 500px at 10% -10%, rgba(124,140,255,.22), transparent 60%),
+      radial-gradient(800px 400px at 100% 0%, rgba(78,230,194,.12), transparent 55%),
+      linear-gradient(180deg, #090d14, var(--bg));
+    min-height: 100vh;
   }
-  main { max-width: 560px; margin: 0 auto; }
-  h1 { font-size: 20px; margin: 0 0 4px; }
-  p.sub { color: #93a1b5; margin: 0 0 20px; font-size: 13px; }
-  .card { background: #1b222d; border: 1px solid #2c3747; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
-  label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #93a1b5; margin-bottom: 6px; }
-  input[type=password], input[type=text] {
-    width: 100%; padding: 10px 12px; border-radius: 8px;
-    border: 1px solid #344154; background: #11151c; color: #e8edf5; font: inherit;
+  .shell { max-width: 1280px; margin: 0 auto; padding: 24px; }
+  .hero {
+    display: flex; justify-content: space-between; gap: 16px; align-items: end;
+    margin-bottom: 20px; flex-wrap: wrap;
   }
-  .row { display: flex; gap: 10px; align-items: center; }
-  .row > input { flex: 1; }
+  .eyebrow { color: var(--accent2); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 6px; }
+  h1 { margin: 0; font-size: 32px; line-height: 1.1; letter-spacing: -.02em; }
+  .hero p { margin: 6px 0 0; color: var(--muted); }
+  .keybar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  input, select {
+    background: #0f1520; color: var(--text); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 12px; font: inherit; outline: none;
+  }
+  input:focus, select:focus { border-color: #5162d8; box-shadow: 0 0 0 3px rgba(124,140,255,.12); }
+  .keybar input { width: 280px; }
   button {
-    padding: 10px 14px; border: 0; border-radius: 8px; cursor: pointer;
-    background: #2f81f7; color: #fff; font: inherit; font-weight: 600;
+    border: 0; border-radius: 10px; padding: 10px 14px; font: inherit; font-weight: 700;
+    cursor: pointer; color: white; background: linear-gradient(135deg, #6f7dff, #5a67e8);
+    box-shadow: 0 6px 18px rgba(90,103,232,.28); transition: transform .08s ease, filter .15s ease;
   }
-  button:hover { filter: brightness(1.1); }
-  button:disabled { opacity: .45; cursor: not-allowed; }
-  button.secondary { background: #2c3747; }
-  .players { display: flex; flex-wrap: wrap; gap: 8px; }
+  button:hover { filter: brightness(1.07); }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+  button.ghost { background: #1a2335; box-shadow: none; border: 1px solid var(--line); color: var(--text); }
+  button.danger { background: linear-gradient(135deg, #ff7282, #e14d61); box-shadow: 0 6px 18px rgba(225,77,97,.22); }
+  button.good { background: linear-gradient(135deg, #45c97a, #2ea865); box-shadow: 0 6px 18px rgba(46,168,101,.2); }
+  .grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } .keybar input { width: 100%; } }
+  .panel {
+    background: linear-gradient(180deg, rgba(255,255,255,.02), transparent 30%), var(--panel);
+    border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden;
+  }
+  .panel-h {
+    padding: 16px 18px; border-bottom: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .panel-h h2 { margin: 0; font-size: 14px; letter-spacing: .02em; }
+  .panel-h .sub { color: var(--muted); font-size: 12px; }
+  .panel-b { padding: 16px 18px; }
+  .players { display: flex; flex-direction: column; gap: 10px; max-height: 72vh; overflow: auto; padding: 14px; }
   .player {
-    text-align: left; background: #11151c; border: 1px solid #344154; color: #e8edf5;
-    border-radius: 10px; padding: 10px 12px; font-weight: 500;
+    display: flex; gap: 12px; align-items: center; width: 100%; text-align: left;
+    background: var(--panel2); border: 1px solid #24314a; padding: 12px; border-radius: 14px;
+    box-shadow: none; color: var(--text);
   }
-  .player.selected { border-color: #2f81f7; background: #16304f; }
-  .player small { display: block; color: #93a1b5; font-weight: 400; margin-top: 2px; }
-  .slider-block { margin: 14px 0; }
-  .slider-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
-  .slider-head strong { font-size: 20px; }
-  .coin strong { color: #f5c451; }
-  .gem strong { color: #6ee7ff; }
-  input[type=range] { width: 100%; accent-color: #2f81f7; }
-  .coin input[type=range] { accent-color: #f5c451; }
-  .gem input[type=range] { accent-color: #6ee7ff; }
-  .check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #93a1b5; margin: 12px 0 16px; }
+  .player:hover { border-color: #3c4f78; filter: none; }
+  .player.selected { border-color: var(--accent); background: linear-gradient(180deg, rgba(124,140,255,.14), rgba(124,140,255,.04)), var(--panel2); }
+  .avatar {
+    width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+    font-weight: 800; font-size: 16px; flex: 0 0 auto;
+    background: linear-gradient(135deg, #5563d8, #35b7a0); color: white;
+  }
+  .player.banned .avatar { background: linear-gradient(135deg, #7a3a45, #4a2a34); color: #ffb0b8; }
+  .pmeta { min-width: 0; flex: 1; }
+  .pname { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .psub { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .pill {
+    font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 999px;
+    background: #1a2a22; color: #7ee2a7; border: 1px solid #244334; white-space: nowrap;
+  }
+  .pill.bad { background: #2a1a1f; color: #ff9aa6; border-color: #4a2630; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 18px; }
+  @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  .stat { background: #101725; border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .stat .k { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+  .stat .v { font-size: 22px; font-weight: 800; }
+  .stat.gold .v { color: var(--gold); }
+  .stat.gem .v { color: var(--gem); }
+  .section { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .section h3 { margin: 0 0 12px; font-size: 14px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .row > * { flex: 0 0 auto; }
+  .grow { flex: 1 1 180px; }
+  .slider-wrap { background: #101725; border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .slider-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 8px; }
+  .slider-top label { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  .slider-top .val { font-size: 24px; font-weight: 800; }
+  .slider-top .val.gold { color: var(--gold); }
+  .slider-top .val.gem { color: var(--gem); }
+  input[type=range] { width: 100%; padding: 0; border: 0; background: transparent; accent-color: var(--accent); }
+  input[type=range].gold { accent-color: var(--gold); }
+  input[type=range].gem { accent-color: var(--gem); }
+  .check { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); font-size: 13px; margin: 4px 0 14px; }
   .check input { width: 16px; height: 16px; }
-  #grant { width: 100%; padding: 13px; font-size: 16px; }
-  #status { min-height: 20px; margin-top: 10px; font-size: 13px; color: #93a1b5; }
-  #status.ok { color: #5dd39e; }
-  #status.err { color: #ff7b7b; }
+  .catalog-tools { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .catalog-tools input, .catalog-tools select { flex: 1 1 160px; }
+  .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; max-height: 420px; overflow: auto; padding-right: 4px; }
+  .item {
+    background: #101725; border: 1px solid #24314a; border-radius: 14px; padding: 12px;
+    display: flex; flex-direction: column; gap: 8px; min-height: 112px;
+  }
+  .item.owned { border-color: #2e6b52; background: linear-gradient(180deg, rgba(89,217,138,.07), transparent 50%), #101725; }
+  .item-top { display: flex; justify-content: space-between; gap: 8px; align-items: start; }
+  .item-name { font-weight: 700; font-size: 13px; line-height: 1.3; }
+  .item-type { color: var(--muted); font-size: 11px; margin-top: 3px; }
+  .tag { font-size: 10px; font-weight: 800; padding: 4px 7px; border-radius: 999px; white-space: nowrap; }
+  .tag.owned { background: #173126; color: #7ee2a7; border: 1px solid #285442; }
+  .tag.price { background: #241f10; color: #ffd47a; border: 1px solid #4a3d18; }
+  .item button { margin-top: auto; padding: 8px 10px; font-size: 12px; }
+  .owned-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    background: #101725; border: 1px solid #2a3957; color: #d7e3f7;
+    padding: 6px 10px; border-radius: 999px; font-size: 12px;
+  }
+  .muted { color: var(--muted); }
+  .empty { padding: 28px; text-align: center; color: var(--muted); border: 1px dashed #2a3650; border-radius: 14px; background: #101725; }
+  #status { margin-top: 14px; min-height: 20px; color: var(--muted); font-size: 13px; }
+  #status.ok { color: #7ee2a7; }
+  #status.err { color: #ff9aa6; }
+  .danger-zone { background: rgba(255,107,122,.05); border: 1px solid rgba(255,107,122,.2); border-radius: 14px; padding: 14px; }
 </style>
 </head>
 <body>
-<main>
-  <h1>Animal Company — Currency Grant</h1>
-  <p class="sub">Pick a player, move the sliders, click Grant. No game rebuild needed.</p>
+  <div class="shell">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Animal Company Backend</div>
+        <h1>Admin Control Room</h1>
+        <p>Manage players, currency, cosmetics, and bans from one place.</p>
+      </div>
+      <div class="keybar">
+        <input id="key" type="password" placeholder="Admin key (NAKAMA_SERVER_KEY)" autocomplete="off">
+        <button id="loadBtn">Load players</button>
+      </div>
+    </div>
 
-  <div class="card">
-    <label for="key">Admin key</label>
-    <div class="row">
-      <input id="key" type="password" placeholder="Your NAKAMA_SERVER_KEY / ADMIN_KEY" autocomplete="off">
-      <button id="load">Load</button>
-    </div>
-  </div>
+    <div class="grid">
+      <div class="panel">
+        <div class="panel-h">
+          <div>
+            <h2>Players</h2>
+            <div class="sub" id="playerCount">Not loaded</div>
+          </div>
+          <button class="ghost" id="refreshBtn">Refresh</button>
+        </div>
+        <div class="players" id="players">
+          <div class="empty">Enter your key and load players.</div>
+        </div>
+      </div>
 
-  <div class="card">
-    <div class="slider-head" style="margin-bottom:10px">
-      <label style="margin:0">Players</label>
-      <button class="secondary" id="refresh" style="padding:4px 10px;font-size:12px">Refresh</button>
+      <div class="panel">
+        <div class="panel-h">
+          <div>
+            <h2 id="selTitle">No player selected</h2>
+            <div class="sub" id="selSub">Pick a player to manage their account.</div>
+          </div>
+          <div id="banBadge"></div>
+        </div>
+        <div class="panel-b" id="detail">
+          <div class="empty">Select a player from the list.</div>
+        </div>
+      </div>
     </div>
-    <div class="players" id="players"><span style="color:#93a1b5">Enter your key and press Load.</span></div>
-  </div>
-
-  <div class="card" id="renameCard" style="display:none">
-    <label for="rename">Name for selected player</label>
-    <div class="row">
-      <input id="rename" type="text" placeholder="Type a name (e.g. Tim)" maxlength="64">
-      <button id="saveName">Save name</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="slider-block coin">
-      <div class="slider-head"><label for="coins">Coins (soft currency)</label><strong id="coinsVal">0</strong></div>
-      <input id="coins" type="range" min="0" max="10000" step="50" value="500">
-    </div>
-    <div class="slider-block gem">
-      <div class="slider-head"><label for="gems">Gems (hard currency)</label><strong id="gemsVal">0</strong></div>
-      <input id="gems" type="range" min="0" max="5000" step="50" value="500">
-    </div>
-    <label class="check"><input id="setExact" type="checkbox"> Set exact balance instead of adding</label>
-    <button id="grant" disabled>Grant to selected player</button>
     <div id="status"></div>
   </div>
-</main>
 
 <script>
 const $ = (id) => document.getElementById(id);
 let players = [];
-let selected = null;
+let selectedId = null;
+let detail = null;
 
 $('key').value = localStorage.getItem('ac_admin_key') || '';
-$('coins').value = 500;
-$('gems').value = 500;
-syncSliders();
 
-function syncSliders() {
-  $('coinsVal').textContent = Number($('coins').value).toLocaleString();
-  $('gemsVal').textContent = Number($('gems').value).toLocaleString();
+function setStatus(msg, kind='') {
+  const el = $('status');
+  el.textContent = msg;
+  el.className = kind;
 }
-$('coins').addEventListener('input', syncSliders);
-$('gems').addEventListener('input', syncSliders);
-
-function status(msg, kind = '') {
-  $('status').textContent = msg;
-  $('status').className = kind;
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmt(n) { return Number(n || 0).toLocaleString(); }
+function ago(iso) {
+  if (!iso) return 'never';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString();
 }
-
-function adminUrl(path, params = {}) {
+function initials(name) {
+  const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] || '?') + (parts[1]?.[0] || '')).toUpperCase();
+}
+function api(path, params={}) {
   const q = new URLSearchParams({ key: $('key').value.trim(), ...params });
   return `${location.origin}${path}?${q}`;
+}
+async function apiJson(path, params={}, method='GET') {
+  const res = await fetch(api(path, params), { method });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
+  return data;
 }
 
 async function loadPlayers() {
   const key = $('key').value.trim();
-  if (!key) return status('Enter your admin key first.', 'err');
+  if (!key) return setStatus('Enter your admin key first.', 'err');
   localStorage.setItem('ac_admin_key', key);
-  status('Loading players...');
+  setStatus('Loading players...');
   try {
-    const res = await fetch(adminUrl('/v2/admin/players', { full: '1' }));
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || res.status);
-    players = Array.isArray(data) ? data : [];
-    selected = players.find((p) => p.user_id === selected?.user_id) || null;
+    players = await apiJson('/v2/admin/players', { full: '1' });
+    $('playerCount').textContent = `${players.length} player${players.length === 1 ? '' : 's'}`;
     renderPlayers();
-    status(`${players.length} player${players.length === 1 ? '' : 's'} found.`);
-  } catch (err) {
-    players = [];
-    renderPlayers();
-    status(`Failed to load: ${err.message}`, 'err');
+    setStatus(`Loaded ${players.length} player${players.length === 1 ? '' : 's'}.`, 'ok');
+    if (selectedId) await selectPlayer(selectedId, false);
+  } catch (e) {
+    setStatus(`Load failed: ${e.message}`, 'err');
   }
 }
 
 function renderPlayers() {
   const box = $('players');
   box.innerHTML = '';
-  if (players.length === 0) {
-    box.innerHTML = '<span style="color:#93a1b5">No Quest players yet — log in on the headset first.</span>';
-    $('grant').disabled = true;
+  if (!players.length) {
+    box.innerHTML = '<div class="empty">No Quest players found yet. A player appears after they log in.</div>';
     return;
   }
   for (const p of players) {
     const btn = document.createElement('button');
-    btn.className = 'player' + (selected?.user_id === p.user_id ? ' selected' : '');
-    btn.innerHTML = '';
-    const name = document.createElement('span');
-    name.textContent = p.display_name;
-    const bal = document.createElement('small');
-    const seen = p.update_time ? new Date(p.update_time).toLocaleString() : '';
-    bal.textContent = `${p.softCurrency.toLocaleString()} coins · ${p.hardCurrency.toLocaleString()} gems${seen ? ' · last seen ' + seen : ''}`;
-    btn.append(name, bal);
-    btn.addEventListener('click', () => {
-      selected = p;
-      renderPlayers();
-      status(`Selected ${p.display_name}.`);
-    });
+    btn.className = 'player' + (p.user_id === selectedId ? ' selected' : '') + (p.banned ? ' banned' : '');
+    btn.innerHTML = `
+      <div class="avatar">${esc(initials(p.display_name))}</div>
+      <div class="pmeta">
+        <div class="pname">${esc(p.display_name)}</div>
+        <div class="psub">${fmt(p.softCurrency)} coins · ${fmt(p.hardCurrency)} gems</div>
+        <div class="psub">Last seen ${esc(ago(p.update_time))}</div>
+      </div>
+      <span class="pill ${p.banned ? 'bad' : ''}">${p.banned ? 'Banned' : 'Active'}</span>
+    `;
+    btn.onclick = () => selectPlayer(p.user_id, true);
     box.appendChild(btn);
   }
-  $('grant').disabled = !selected;
-  $('grant').textContent = selected ? `Grant to ${selected.display_name}` : 'Grant to selected player';
-  $('renameCard').style.display = selected ? '' : 'none';
-  if (selected) $('rename').value = selected.display_name.startsWith('Meta ') ? '' : selected.display_name;
 }
 
-$('load').addEventListener('click', loadPlayers);
-$('saveName').addEventListener('click', async () => {
-  if (!selected) return;
-  const name = $('rename').value.trim();
-  if (!name) return status('Type a name first.', 'err');
-  $('saveName').disabled = true;
-  status('Saving name...');
+async function selectPlayer(userId, announce) {
+  selectedId = userId;
+  renderPlayers();
   try {
-    const res = await fetch(adminUrl('/v2/admin/rename', { user: selected.user_id, name }), { method: 'POST' });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || res.status);
-    status(`Saved name "${data.display_name}".`, 'ok');
-    await loadPlayers();
-  } catch (err) {
-    status(`Rename failed: ${err.message}`, 'err');
-  } finally {
-    $('saveName').disabled = false;
+    detail = await apiJson('/v2/admin/player', { user: userId });
+    renderDetail();
+    if (announce) setStatus(`Selected ${detail.display_name}.`, 'ok');
+  } catch (e) {
+    setStatus(`Failed to load player: ${e.message}`, 'err');
   }
-});
-$('refresh').addEventListener('click', loadPlayers);
-$('key').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadPlayers(); });
+}
 
-$('grant').addEventListener('click', async () => {
-  if (!selected) return;
+function renderDetail() {
+  if (!detail) return;
+  $('selTitle').textContent = detail.display_name;
+  $('selSub').textContent = `ID ${detail.user_id} · ${detail.custom_id ? 'Meta/custom: ' + detail.custom_id : 'no custom id'} · last seen ${ago(detail.update_time)}`;
+  $('banBadge').innerHTML = `<span class="pill ${detail.banned ? 'bad' : ''}">${detail.banned ? 'Banned' : 'Active'}</span>`;
+
+  const owned = new Set(detail.inventory || []);
+  const items = detail.catalog || [];
+  const typeOptions = ['all', ...Array.from(new Set(items.map(i => i.type))).sort()];
+
+  $('detail').innerHTML = `
+    <div class="stats">
+      <div class="stat gold"><div class="k">Coins</div><div class="v" id="statCoins">${fmt(detail.softCurrency)}</div></div>
+      <div class="stat gem"><div class="k">Gems</div><div class="v" id="statGems">${fmt(detail.hardCurrency)}</div></div>
+      <div class="stat"><div class="k">Owned cosmetics</div><div class="v">${fmt((detail.inventory||[]).length)}</div></div>
+      <div class="stat"><div class="k">Account</div><div class="v" style="font-size:16px">${detail.banned ? '<span style="color:#ff9aa6">Banned</span>' : '<span style="color:#7ee2a7">Active</span>'}</div></div>
+    </div>
+
+    <div class="section" style="margin-top:0;padding-top:0;border-top:0">
+      <h3>Currency</h3>
+      <div class="slider-wrap">
+        <div class="slider-top"><label for="coinsRange">Coins to grant</label><div class="val gold" id="coinsVal">500</div></div>
+        <input id="coinsRange" class="gold" type="range" min="0" max="20000" step="50" value="500">
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-top"><label for="gemsRange">Gems to grant</label><div class="val gem" id="gemsVal">500</div></div>
+        <input id="gemsRange" class="gem" type="range" min="0" max="10000" step="50" value="500">
+      </div>
+      <label class="check"><input id="setExact" type="checkbox"> Set exact balance instead of adding</label>
+      <div class="row">
+        <button id="grantCurrencyBtn">Grant currency</button>
+        <button class="ghost" id="maxCoinsBtn">+10,000 coins</button>
+        <button class="ghost" id="maxGemsBtn">+5,000 gems</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Give cosmetics</h3>
+      <div class="catalog-tools">
+        <input id="itemSearch" class="grow" type="text" placeholder="Search items by name or id...">
+        <select id="itemType">
+          ${typeOptions.map(t => `<option value="${esc(t)}">${esc(t === 'all' ? 'All types' : t)}</option>`).join('')}
+        </select>
+        <select id="itemOwned">
+          <option value="all">All items</option>
+          <option value="missing">Not owned</option>
+          <option value="owned">Owned</option>
+        </select>
+      </div>
+      <div class="items" id="itemsGrid"></div>
+    </div>
+
+    <div class="section">
+      <h3>Owned cosmetics (${(detail.inventory||[]).length})</h3>
+      <div class="owned-list" id="ownedList"></div>
+    </div>
+
+    <div class="section">
+      <h3>Player name</h3>
+      <div class="row">
+        <input id="renameInput" class="grow" type="text" placeholder="Display name" value="${esc(detail.display_name.startsWith('Meta ') ? '' : detail.display_name)}" maxlength="64">
+        <button class="ghost" id="saveNameBtn">Save name</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Danger zone</h3>
+      <div class="danger-zone row" style="justify-content:space-between">
+        <div>
+          <div style="font-weight:700">${detail.banned ? 'This player is banned' : 'Ban this player'}</div>
+          <div class="muted" style="font-size:12px;margin-top:4px">${detail.banned ? 'They cannot log in until unbanned.' : 'Banned players get "user is banned" on login.'}</div>
+        </div>
+        <button id="banBtn" class="${detail.banned ? 'good' : 'danger'}">${detail.banned ? 'Unban player' : 'Ban player'}</button>
+      </div>
+    </div>
+  `;
+
+  const coinsRange = $('coinsRange');
+  const gemsRange = $('gemsRange');
+  const sync = () => { $('coinsVal').textContent = fmt(coinsRange.value); $('gemsVal').textContent = fmt(gemsRange.value); };
+  coinsRange.oninput = sync; gemsRange.oninput = sync; sync();
+
+  $('maxCoinsBtn').onclick = () => { coinsRange.value = 10000; sync(); };
+  $('maxGemsBtn').onclick = () => { gemsRange.value = 5000; sync(); };
+  $('grantCurrencyBtn').onclick = grantCurrency;
+  $('saveNameBtn').onclick = saveName;
+  $('banBtn').onclick = toggleBan;
+  $('itemSearch').oninput = renderItems;
+  $('itemType').onchange = renderItems;
+  $('itemOwned').onchange = renderItems;
+
+  renderItems();
+  renderOwned();
+}
+
+function renderOwned() {
+  const owned = new Set(detail.inventory || []);
+  const byId = new Map((detail.catalog || []).map(i => [i.id, i]));
+  const box = $('ownedList');
+  box.innerHTML = '';
+  const ids = (detail.inventory || []).filter(id => byId.has(id));
+  if (!ids.length) { box.innerHTML = '<span class="muted">No catalog cosmetics owned yet.</span>'; return; }
+  for (const id of ids) {
+    const item = byId.get(id);
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.textContent = item ? item.name : id;
+    chip.title = id;
+    box.appendChild(chip);
+  }
+}
+
+function renderItems() {
+  const grid = $('itemsGrid');
+  const q = $('itemSearch').value.trim().toLowerCase();
+  const type = $('itemType').value;
+  const ownedFilter = $('itemOwned').value;
+  const owned = new Set(detail.inventory || []);
+  const items = (detail.catalog || []).filter(item => {
+    if (type !== 'all' && item.type !== type) return false;
+    const isOwned = owned.has(item.id);
+    if (ownedFilter === 'owned' && !isOwned) return false;
+    if (ownedFilter === 'missing' && isOwned) return false;
+    if (q && !(item.name.toLowerCase().includes(q) || item.id.toLowerCase().includes(q) || item.type.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  grid.innerHTML = '';
+  if (!items.length) { grid.innerHTML = '<div class="empty" style="grid-column:1/-1">No items match that filter.</div>'; return; }
+  for (const item of items) {
+    const isOwned = owned.has(item.id);
+    const el = document.createElement('div');
+    el.className = 'item' + (isOwned ? ' owned' : '');
+    el.innerHTML = `
+      <div class="item-top">
+        <div>
+          <div class="item-name">${esc(item.name)}</div>
+          <div class="item-type">${esc(item.type)}</div>
+        </div>
+        <span class="tag ${isOwned ? 'owned' : 'price'}">${isOwned ? 'Owned' : fmt(item.hardPrice) + 'g'}</span>
+      </div>
+      <button class="${isOwned ? 'ghost' : 'good'}" ${isOwned ? 'disabled' : ''} data-item="${esc(item.id)}">${isOwned ? 'Already owned' : 'Give item'}</button>
+    `;
+    const btn = el.querySelector('button');
+    if (!isOwned) btn.onclick = () => grantItem(item);
+    grid.appendChild(el);
+  }
+}
+
+async function grantCurrency() {
+  if (!detail) return;
   const params = {
-    user: selected.user_id,
-    coins: $('coins').value,
-    gems: $('gems').value,
+    user: detail.user_id,
+    coins: $('coinsRange').value,
+    gems: $('gemsRange').value,
   };
   if ($('setExact').checked) params.set = 'true';
-  $('grant').disabled = true;
-  status('Granting...');
+  setStatus('Granting currency...');
   try {
-    const res = await fetch(adminUrl('/v2/admin/grant', params), { method: 'POST' });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || res.status);
-    status(`Granted to ${data.username || selected.display_name}: now ${data.wallet.softCurrency.toLocaleString()} coins, ${data.wallet.hardCurrency.toLocaleString()} gems.`, 'ok');
+    const data = await apiJson('/v2/admin/grant', params, 'POST');
+    setStatus(`Updated ${detail.display_name}: ${fmt(data.wallet.softCurrency)} coins, ${fmt(data.wallet.hardCurrency)} gems.`, 'ok');
     await loadPlayers();
-  } catch (err) {
-    status(`Grant failed: ${err.message}`, 'err');
-    $('grant').disabled = false;
-  }
-});
+  } catch (e) { setStatus(`Grant failed: ${e.message}`, 'err'); }
+}
+
+async function grantItem(item) {
+  if (!detail) return;
+  setStatus(`Giving ${item.name}...`);
+  try {
+    await apiJson('/v2/admin/grant-items', { user: detail.user_id, items: item.id }, 'POST');
+    setStatus(`Gave ${item.name} to ${detail.display_name}.`, 'ok');
+    await loadPlayers();
+  } catch (e) { setStatus(`Failed to give item: ${e.message}`, 'err'); }
+}
+
+async function saveName() {
+  if (!detail) return;
+  const name = $('renameInput').value.trim();
+  if (!name) return setStatus('Type a name first.', 'err');
+  setStatus('Saving name...');
+  try {
+    const data = await apiJson('/v2/admin/rename', { user: detail.user_id, name }, 'POST');
+    setStatus(`Saved name "${data.display_name}".`, 'ok');
+    await loadPlayers();
+  } catch (e) { setStatus(`Rename failed: ${e.message}`, 'err'); }
+}
+
+async function toggleBan() {
+  if (!detail) return;
+  const next = !detail.banned;
+  if (next && !confirm(`Ban ${detail.display_name}? They will be unable to log in.`)) return;
+  setStatus(next ? 'Banning player...' : 'Unbanning player...');
+  try {
+    await apiJson('/v2/admin/ban', { user: detail.user_id, banned: String(next) }, 'POST');
+    setStatus(`${next ? 'Banned' : 'Unbanned'} ${detail.display_name}.`, 'ok');
+    await loadPlayers();
+  } catch (e) { setStatus(`Ban action failed: ${e.message}`, 'err'); }
+}
+
+$('loadBtn').onclick = loadPlayers;
+$('refreshBtn').onclick = loadPlayers;
+$('key').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadPlayers(); });
 </script>
 </body>
 </html>

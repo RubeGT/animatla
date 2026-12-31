@@ -259,6 +259,16 @@ try {
   check('admin rename', r.status === 200 && r.json.display_name === 'Test Friend', r.text);
   r = await call('GET', '/v2/admin/players', { auth: 'none', query: `?key=${serverKey}` });
   check('admin list shows renamed player', r.json.includes('Test Friend'), r.text);
+  r = await call('GET', '/v2/admin/player', { auth: 'none', query: `?key=${serverKey}&user=${userId}` });
+  check('admin player detail', r.status === 200 && Array.isArray(r.json.inventory) && Array.isArray(r.json.catalog) && r.json.catalog.length === 61, r.text);
+  r = await call('POST', '/v2/admin/grant-items', { auth: 'none', query: `?key=${serverKey}`, body: { user: userId, items: ['animal_cat'] } });
+  check('admin grant item', r.status === 200 && r.json.inventory.includes('animal_cat'), r.text);
+  r = await call('POST', '/v2/admin/ban', { auth: 'none', query: `?key=${serverKey}`, body: { user: userId, banned: true } });
+  check('admin ban', r.status === 200 && r.json.banned === true, r.text);
+  r = await call('GET', '/v2/account');
+  check('banned session blocked', r.status === 403, r.text);
+  r = await call('POST', '/v2/admin/ban', { auth: 'none', query: `?key=${serverKey}`, body: { user: userId, banned: false } });
+  check('admin unban', r.status === 200 && r.json.banned === false, r.text);
   r = await call('GET', '/v2/admin/grant', {
     auth: 'none',
     query: `?key=${serverKey}&user=${userId}&gems=500&coins=250`,

@@ -750,17 +750,7 @@ async function adminListPlayers(ctx) {
     .filter(Boolean)
     .map((raw) => JSON.parse(raw))
     .filter((user) => user.displayName || user.customId);
-  if (query.get('full') === '1') {
-    return questPlayers.map((user) => ({
-      display_name: user.displayName || `Meta ${user.customId}`,
-      user_id: user.id,
-      custom_id: user.customId || '',
-      create_time: user.createTime || '',
-      update_time: user.updateTime || '',
-      softCurrency: parseWallet(user).softCurrency,
-      hardCurrency: parseWallet(user).hardCurrency,
-    }));
-  }
+  if (query.get('full') === '1') return questPlayers.map(playerSummary);
   return questPlayers.map((user) => user.displayName || `Meta ${user.customId}`);
 }
 
@@ -805,6 +795,80 @@ async function adminRename(ctx) {
   return { user_id: user.id, display_name: name };
 }
 
+function playerSummary(user) {
+  const wallet = parseWallet(user);
+  return {
+    user_id: user.id,
+    display_name: user.displayName || `Meta ${user.customId || ''}`.trim() || user.username || 'Player',
+    username: user.username || '',
+    custom_id: user.customId || '',
+    create_time: user.createTime || '',
+    update_time: user.updateTime || '',
+    banned: Boolean(user.disableTime),
+    softCurrency: wallet.softCurrency,
+    hardCurrency: wallet.hardCurrency,
+  };
+}
+
+async function adminPlayer(ctx) {
+  requireAdmin(ctx);
+  const { store, query } = ctx;
+  const user = await findPlayer(store, query.get('user') || query.get('user_id'));
+  if (!user) throw new ApiError(404, 'player not found', 5);
+  const inventory = await getInventory(store, user.id);
+  const avatarObj = await readStorageObject(store, 'user_avatar', user.id, '0');
+  const avatar = parseObject(avatarObj?.value, null);
+  return {
+    ...playerSummary(user),
+    inventory,
+    avatar,
+    catalog: AVATAR_ITEMS.map((item) => ({
+      id: item.id,
+      name: item.name,
+      type: item.type,
+      hardPrice: item.hardPrice || 0,
+    })),
+  };
+}
+
+async function adminBan(ctx) {
+  requireAdmin(ctx);
+  const { store, query, method } = ctx;
+  const params = Object.fromEntries(query.entries());
+  if (method === 'POST') Object.assign(params, parseObject(await readBody(ctx.req)));
+  const user = await findPlayer(store, params.user || params.user_id);
+  if (!user) throw new ApiError(404, 'player not found', 5);
+  const banned = params.banned === false || params.banned === 'false' || params.banned === '0' ? false : true;
+  user.disableTime = banned ? isoNow() : null;
+  user.updateTime = isoNow();
+  await store.setJson(userKey(user.id), user);
+  return { user_id: user.id, display_name: user.displayName || '', banned };
+}
+
+async function adminGrantItems(ctx) {
+  requireAdmin(ctx);
+  const { store, query, method } = ctx;
+  const params = Object.fromEntries(query.entries());
+  if (method === 'POST') Object.assign(params, parseObject(await readBody(ctx.req)));
+  const user = await findPlayer(store, params.user || params.user_id);
+  if (!user) throw new ApiError(404, 'player not found', 5);
+
+  const idsRaw = params.items ?? params.itemIDs ?? params.item ?? [];
+  const requested = (Array.isArray(idsRaw) ? idsRaw : String(idsRaw).split(','))
+    .map((s) => String(s).trim())
+    .filter(Boolean);
+  if (requested.length === 0) throw new ApiError(400, 'missing items', 3);
+
+  const catalog = new Map(AVATAR_ITEMS.map((item) => [item.id, item]));
+  for (const id of requested) {
+    if (!catalog.has(id)) throw new ApiError(400, `unknown item: ${id}`, 3);
+  }
+  const inventory = await getInventory(store, user.id);
+  const updated = [...new Set([...inventory, ...requested])];
+  await setInventory(store, user.id, updated);
+  return { user_id: user.id, display_name: user.displayName || '', inventory: updated, granted: requested };
+}
+
 export async function handleRequest(ctx) {
   const { method, path, query } = ctx;
   await ensureSeed(ctx.store, ctx.cfg);
@@ -845,10 +909,13 @@ export async function handleRequest(ctx) {
     return { payload: typeof result === 'string' ? result : JSON.stringify(result) };
   }
 
-  // Admin: list players / grant gems or coins to a specific player
+  // Admin: list players / grant gems or coins / manage cosmetics / ban
   if (method === 'GET' && path === '/v2/admin/players') return adminListPlayers(ctx);
+  if (method === 'GET' && path === '/v2/admin/player') return adminPlayer(ctx);
   if ((method === 'GET' || method === 'POST') && path === '/v2/admin/grant') return adminGrant(ctx);
+  if ((method === 'GET' || method === 'POST') && path === '/v2/admin/grant-items') return adminGrantItems(ctx);
   if ((method === 'GET' || method === 'POST') && path === '/v2/admin/rename') return adminRename(ctx);
+  if ((method === 'GET' || method === 'POST') && path === '/v2/admin/ban') return adminBan(ctx);
 
   // Health check
   if (method === 'GET' && (path === '/' || path === '/health' || path === '/v2/health' || path === '/api/nakama')) {
