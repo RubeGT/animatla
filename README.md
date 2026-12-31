@@ -87,16 +87,17 @@ To change shop prices or products, edit `api\_lib\catalog.js` and redeploy.
 
 You can grant currency to a specific player from a browser (no in-game code needed):
 
-1. See all players and their IDs:
+1. See player display names:
    ```
    https://your-url.vercel.app/v2/admin/players?key=wirefire11
    ```
+   (Add `&full=1` if you also want IDs and balances.)
 2. Give gems (hard currency) or coins (soft currency):
    ```
-   https://your-url.vercel.app/v2/admin/grant?key=wirefire11&user=PLAYER_ID&gems=500&coins=200
+   https://your-url.vercel.app/v2/admin/grant?key=wirefire11&user=PLAYER_NAME&gems=500&coins=200
    ```
 
-- `user` can be the player's ID from step 1, their Oculus user ID, or their username.
+- `user` can be a display name from step 1, or a player ID / Meta user ID. Accounts with no display name (editor logins) are hidden from the list.
 - `gems` and `coins` are **added** to their current balance. Add `&set=true` to set an exact balance instead.
 - The key is `ADMIN_KEY` if you set that Vercel env var, otherwise `NAKAMA_SERVER_KEY`.
 

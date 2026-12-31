@@ -728,7 +728,8 @@ async function findPlayer(store, selector) {
     for (const raw of raws) {
       if (!raw) continue;
       const candidate = JSON.parse(raw);
-      if (candidate.username && candidate.username.toLowerCase() === id.toLowerCase()) {
+      const name = candidate.displayName || candidate.username || '';
+      if (name && name.toLowerCase() === id.toLowerCase()) {
         userId = candidate.id;
         break;
       }
@@ -739,20 +740,19 @@ async function findPlayer(store, selector) {
 
 async function adminListPlayers(ctx) {
   requireAdmin(ctx);
-  const { store } = ctx;
+  const { store, query } = ctx;
   const ids = await allUserIds(store);
   const raws = await store.pipeline(ids.map((uid) => ['GET', userKey(uid)]));
-  return raws.filter(Boolean).map((raw) => {
-    const user = JSON.parse(raw);
-    const wallet = parseWallet(user);
-    return {
+  const named = raws.filter(Boolean).map((raw) => JSON.parse(raw)).filter((user) => user.displayName);
+  if (query.get('full') === '1') {
+    return named.map((user) => ({
+      display_name: user.displayName,
       user_id: user.id,
-      username: user.username || '',
-      custom_id: user.customId || '',
-      softCurrency: wallet.softCurrency,
-      hardCurrency: wallet.hardCurrency,
-    };
-  });
+      softCurrency: parseWallet(user).softCurrency,
+      hardCurrency: parseWallet(user).hardCurrency,
+    }));
+  }
+  return named.map((user) => user.displayName);
 }
 
 async function adminGrant(ctx) {
