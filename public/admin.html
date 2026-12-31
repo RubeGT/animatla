@@ -74,6 +74,14 @@
     <div class="players" id="players"><span style="color:#93a1b5">Enter your key and press Load.</span></div>
   </div>
 
+  <div class="card" id="renameCard" style="display:none">
+    <label for="rename">Name for selected player</label>
+    <div class="row">
+      <input id="rename" type="text" placeholder="Type a name (e.g. Tim)" maxlength="64">
+      <button id="saveName">Save name</button>
+    </div>
+  </div>
+
   <div class="card">
     <div class="slider-block coin">
       <div class="slider-head"><label for="coins">Coins (soft currency)</label><strong id="coinsVal">0</strong></div>
@@ -162,9 +170,29 @@ function renderPlayers() {
   }
   $('grant').disabled = !selected;
   $('grant').textContent = selected ? `Grant to ${selected.display_name}` : 'Grant to selected player';
+  $('renameCard').style.display = selected ? '' : 'none';
+  if (selected) $('rename').value = selected.display_name.startsWith('Meta ') ? '' : selected.display_name;
 }
 
 $('load').addEventListener('click', loadPlayers);
+$('saveName').addEventListener('click', async () => {
+  if (!selected) return;
+  const name = $('rename').value.trim();
+  if (!name) return status('Type a name first.', 'err');
+  $('saveName').disabled = true;
+  status('Saving name...');
+  try {
+    const res = await fetch(adminUrl('/v2/admin/rename', { user: selected.user_id, name }), { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || res.status);
+    status(`Saved name "${data.display_name}".`, 'ok');
+    await loadPlayers();
+  } catch (err) {
+    status(`Rename failed: ${err.message}`, 'err');
+  } finally {
+    $('saveName').disabled = false;
+  }
+});
 $('refresh').addEventListener('click', loadPlayers);
 $('key').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadPlayers(); });
 

@@ -255,6 +255,10 @@ try {
   // 16. Admin: list players and grant gems/coins to a specific player
   r = await call('GET', '/v2/admin/players', { auth: 'none', query: `?key=${serverKey}` });
   check('admin list players (display names only)', r.status === 200 && r.json.includes('Smoke') && r.json.every((n) => typeof n === 'string'), r.text);
+  r = await call('POST', '/v2/admin/rename', { auth: 'none', query: `?key=${serverKey}`, body: { user: userId, name: 'Test Friend' } });
+  check('admin rename', r.status === 200 && r.json.display_name === 'Test Friend', r.text);
+  r = await call('GET', '/v2/admin/players', { auth: 'none', query: `?key=${serverKey}` });
+  check('admin list shows renamed player', r.json.includes('Test Friend'), r.text);
   r = await call('GET', '/v2/admin/grant', {
     auth: 'none',
     query: `?key=${serverKey}&user=${userId}&gems=500&coins=250`,

@@ -89,7 +89,7 @@ Open the click-and-slider admin page (no game rebuild needed):
 ```
 https://your-url.vercel.app/admin.html
 ```
-Enter your admin key, press **Load**, click a player, move the Coins/Gems sliders, and press **Grant**.
+Enter your admin key, press **Load**, click a player, move the Coins/Gems sliders, and press **Grant**. If a player shows as `Meta <ID>` (Meta returned an empty display name), type a nickname in the **Name for selected player** box and press **Save name**.
 
 Or use direct links:
 

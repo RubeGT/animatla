@@ -786,6 +786,21 @@ async function adminGrant(ctx) {
   };
 }
 
+async function adminRename(ctx) {
+  requireAdmin(ctx);
+  const { store, query, method } = ctx;
+  const params = Object.fromEntries(query.entries());
+  if (method === 'POST') Object.assign(params, parseObject(await readBody(ctx.req)));
+  const user = await findPlayer(store, params.user || params.user_id);
+  if (!user) throw new ApiError(404, 'player not found', 5);
+  const name = typeof params.name === 'string' ? params.name.trim().slice(0, 64) : '';
+  if (!name) throw new ApiError(400, 'missing name', 3);
+  user.displayName = name;
+  user.updateTime = isoNow();
+  await store.setJson(userKey(user.id), user);
+  return { user_id: user.id, display_name: name };
+}
+
 export async function handleRequest(ctx) {
   const { method, path, query } = ctx;
   await ensureSeed(ctx.store, ctx.cfg);
@@ -829,6 +844,7 @@ export async function handleRequest(ctx) {
   // Admin: list players / grant gems or coins to a specific player
   if (method === 'GET' && path === '/v2/admin/players') return adminListPlayers(ctx);
   if ((method === 'GET' || method === 'POST') && path === '/v2/admin/grant') return adminGrant(ctx);
+  if ((method === 'GET' || method === 'POST') && path === '/v2/admin/rename') return adminRename(ctx);
 
   // Health check
   if (method === 'GET' && (path === '/' || path === '/health' || path === '/v2/health' || path === '/api/nakama')) {
