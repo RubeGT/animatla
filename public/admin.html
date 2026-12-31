@@ -159,7 +159,8 @@ function renderPlayers() {
     const name = document.createElement('span');
     name.textContent = p.display_name;
     const bal = document.createElement('small');
-    bal.textContent = `${p.softCurrency.toLocaleString()} coins · ${p.hardCurrency.toLocaleString()} gems`;
+    const seen = p.update_time ? new Date(p.update_time).toLocaleString() : '';
+    bal.textContent = `${p.softCurrency.toLocaleString()} coins · ${p.hardCurrency.toLocaleString()} gems${seen ? ' · last seen ' + seen : ''}`;
     btn.append(name, bal);
     btn.addEventListener('click', () => {
       selected = p;

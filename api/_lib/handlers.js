@@ -754,6 +754,9 @@ async function adminListPlayers(ctx) {
     return questPlayers.map((user) => ({
       display_name: user.displayName || `Meta ${user.customId}`,
       user_id: user.id,
+      custom_id: user.customId || '',
+      create_time: user.createTime || '',
+      update_time: user.updateTime || '',
       softCurrency: parseWallet(user).softCurrency,
       hardCurrency: parseWallet(user).hardCurrency,
     }));
