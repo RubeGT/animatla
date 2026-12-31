@@ -101,6 +101,10 @@ export class Store {
     switch (String(name).toUpperCase()) {
       case 'GET':
         return this.kv.has(args[0]) ? this.kv.get(args[0]) : null;
+      case 'KEYS': {
+        const prefix = String(args[0]).replace(/\*+$/, '');
+        return [...this.kv.keys()].filter((k) => k.startsWith(prefix));
+      }
       case 'SET':
         this.kv.set(args[0], String(args[1]));
         return 'OK';

@@ -699,6 +699,23 @@ function requireAdmin(ctx) {
   if (!authorized) throw new ApiError(401, 'invalid admin key', 16);
 }
 
+// Backfill the player index with accounts created before it existed.
+async function allUserIds(store) {
+  try {
+    const keys = (await store.command(['KEYS', 'ac:user:*'])) || [];
+    if (keys.length > 0) {
+      await store.pipeline(
+        keys
+          .filter((k) => typeof k === 'string')
+          .map((k) => ['ZADD', 'ac:all:users', 0, k.slice('ac:user:'.length)]),
+      );
+    }
+  } catch {
+    // Fall back to the index as-is if KEYS isn't available.
+  }
+  return store.zrange('ac:all:users', 0, -1);
+}
+
 async function findPlayer(store, selector) {
   if (typeof selector !== 'string' || !selector.trim()) return null;
   const id = selector.trim();
@@ -706,7 +723,7 @@ async function findPlayer(store, selector) {
   if (!userId) userId = await store.get(`ac:custom:${id}`);
   if (!userId) userId = await store.get(`ac:device:${id}`);
   if (!userId) {
-    const ids = await store.zrange('ac:all:users', 0, -1);
+    const ids = await allUserIds(store);
     const raws = await store.pipeline(ids.map((uid) => ['GET', userKey(uid)]));
     for (const raw of raws) {
       if (!raw) continue;
@@ -723,7 +740,7 @@ async function findPlayer(store, selector) {
 async function adminListPlayers(ctx) {
   requireAdmin(ctx);
   const { store } = ctx;
-  const ids = await store.zrange('ac:all:users', 0, -1);
+  const ids = await allUserIds(store);
   const raws = await store.pipeline(ids.map((uid) => ['GET', userKey(uid)]));
   return raws.filter(Boolean).map((raw) => {
     const user = JSON.parse(raw);
