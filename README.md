@@ -83,29 +83,23 @@ To change shop prices or products, edit `api\_lib\catalog.js` and redeploy.
 
 ---
 
-## Giving players gems or coins
+## Giving players Nuts / Coins (admin menu)
 
-Open the click-and-slider admin page (no game rebuild needed):
+Open the admin page (no game rebuild needed):
 ```
 https://your-url.vercel.app/admin.html
 ```
-Enter your admin key, press **Load**, click a player, move the Coins/Gems sliders, and press **Grant**. If a player shows as `Meta <ID>` (Meta returned an empty display name), type a nickname in the **Name for selected player** box and press **Save name**.
+Enter your admin key, press **Load players**, then click a player.
 
-Or use direct links:
+- **Currency:** use the Nuts/Coins sliders and press **Grant currency** (`set exact` optional).
+- **Cosmetics:** search/filter, select multiple items, then **Give selected** (or give one-by-one).
+- **Ban:** use the Danger zone to ban/unban.
+- **Name:** if a player shows as `Meta <ID>`, save a nickname.
 
-1. See player display names:
-   ```
-   https://your-url.vercel.app/v2/admin/players?key=wirefire11
-   ```
-   (Add `&full=1` if you also want IDs and balances.)
-2. Give gems (hard currency) or coins (soft currency):
-   ```
-   https://your-url.vercel.app/v2/admin/grant?key=wirefire11&user=PLAYER_NAME&gems=500&coins=200
-   ```
-
-- `user` can be a name from step 1, or a player ID / Meta user ID. Editor/device-only accounts are hidden from the list. If Meta returns an empty display name (common in App Lab dev mode), the Quest account shows as `Meta <MetaUserID>` until a display name is available.
-- `gems` and `coins` are **added** to their current balance. Add `&set=true` to set an exact balance instead.
-- The key is `ADMIN_KEY` if you set that Vercel env var, otherwise `NAKAMA_SERVER_KEY`.
+Direct link format (API names): `gems` = Coins (hard currency), `coins` = Nuts (soft currency).
+```
+https://your-url.vercel.app/v2/admin/grant?key=wirefire11&user=PLAYER_NAME&gems=500&coins=200
+```
 
 To give everyone a bigger starting balance, set `STARTING_SOFT_CURRENCY` / `STARTING_HARD_CURRENCY` in Vercel and redeploy (affects new accounts only).
 
