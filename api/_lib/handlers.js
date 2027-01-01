@@ -845,6 +845,16 @@ async function adminBan(ctx) {
   return { user_id: user.id, display_name: user.displayName || '', banned };
 }
 
+async function adminCatalog(ctx) {
+  requireAdmin(ctx);
+  return AVATAR_ITEMS.map((item) => ({
+    id: item.id,
+    name: item.name,
+    type: item.type,
+    hardPrice: item.hardPrice || 0,
+  }));
+}
+
 async function adminGrantItems(ctx) {
   requireAdmin(ctx);
   const { store, query, method } = ctx;
@@ -934,6 +944,7 @@ export async function handleRequest(ctx) {
   // Admin: list players / grant gems or coins / manage cosmetics / ban
   if (method === 'GET' && path === '/v2/admin/players') return adminListPlayers(ctx);
   if (method === 'GET' && path === '/v2/admin/player') return adminPlayer(ctx);
+  if (method === 'GET' && path === '/v2/admin/catalog') return adminCatalog(ctx);
   if ((method === 'GET' || method === 'POST') && path === '/v2/admin/grant') return adminGrant(ctx);
   if ((method === 'GET' || method === 'POST') && path === '/v2/admin/grant-items') return adminGrantItems(ctx);
   if ((method === 'GET' || method === 'POST') && path === '/v2/admin/remove-items') return adminRemoveItems(ctx);

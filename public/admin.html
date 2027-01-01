@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin</title>
 <style>
-  :root { --bg:#f6f7f9; --panel:#fff; --line:#d9dde3; --text:#1f2937; --muted:#667085; --accent:#2563eb; --danger:#c0392b; --ok:#1a7f46; }
+  :root { color-scheme: dark; --bg:#111418; --panel:#181d23; --line:#2d3642; --text:#e7ebf0; --muted:#9aa6b5; --accent:#4a86d8; --danger:#e06a6a; --ok:#67c48b; --input:#12161b; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font:14px/1.4 Arial, Helvetica, sans-serif; }
   .wrap { max-width: 1360px; margin: 0 auto; padding: 16px; }
@@ -14,52 +14,52 @@
   .top { display:flex; gap:12px; justify-content:space-between; align-items:end; flex-wrap:wrap; margin-bottom:14px; }
   .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   input, select, button, textarea {
-    font: inherit; color: inherit; background:#fff; border:1px solid var(--line); border-radius:4px; padding:7px 9px;
+    font: inherit; color: inherit; background:var(--input); border:1px solid var(--line); border-radius:4px; padding:7px 9px;
   }
-  button { cursor:pointer; background:#f3f4f6; }
-  button:hover { background:#eceef2; }
+  button { cursor:pointer; background:#222933; }
+  button:hover { background:#2a3340; }
   button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
-  button.primary:hover { background:#1f55c7; }
-  button.danger { color:var(--danger); }
+  button.primary:hover { background:#3e76c2; }
+  button.danger { color:#ff8b8b; border-color:#5a2f34; background:#241619; }
   button:disabled { opacity:.5; cursor:not-allowed; }
   .layout { display:grid; grid-template-columns: 320px minmax(0,1fr); gap:14px; }
   @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
   .panel { background:var(--panel); border:1px solid var(--line); border-radius:6px; }
-  .panel h2 { margin:0; font-size:14px; padding:10px 12px; border-bottom:1px solid var(--line); background:#fafafa; }
+  .panel h2 { margin:0; font-size:14px; padding:10px 12px; border-bottom:1px solid var(--line); background:#1d232b; }
   .panel .body { padding:12px; }
   .players { max-height: 72vh; overflow:auto; }
-  .player { width:100%; text-align:left; border:0; border-bottom:1px solid #eceef2; background:#fff; padding:10px 12px; border-radius:0; }
-  .player:hover { background:#f7f8fa; }
-  .player.active { background:#eef4ff; }
+  .player { width:100%; text-align:left; border:0; border-bottom:1px solid #252c36; background:transparent; padding:10px 12px; border-radius:0; }
+  .player:hover { background:#1e252e; }
+  .player.active { background:#1f2d42; }
   .player .name { font-weight:700; }
   .player .meta { color:var(--muted); font-size:12px; margin-top:2px; }
   .pill { display:inline-block; padding:1px 6px; border-radius:10px; font-size:11px; border:1px solid var(--line); color:var(--muted); }
-  .pill.bad { color:#a1261a; border-color:#e7c7c3; background:#fbf1f0; }
+  .pill.bad { color:#ff9a9a; border-color:#5a2f34; background:#2a171a; }
   .stats { display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:10px; margin-bottom:12px; }
   @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, minmax(0,1fr)); } }
-  .stat { border:1px solid var(--line); border-radius:4px; padding:10px; background:#fafafa; }
+  .stat { border:1px solid var(--line); border-radius:4px; padding:10px; background:#14181e; }
   .stat .k { color:var(--muted); font-size:12px; }
   .stat .v { font-size:20px; font-weight:700; margin-top:2px; }
   .section { border-top:1px solid var(--line); padding-top:12px; margin-top:12px; }
   .section h3 { margin:0 0 8px; font-size:14px; }
   .field { display:flex; flex-direction:column; gap:4px; min-width:140px; }
   .field label { font-size:12px; color:var(--muted); }
-  .items { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap:8px; max-height:420px; overflow:auto; border:1px solid var(--line); padding:8px; background:#fcfcfd; }
-  .item { border:1px solid var(--line); background:#fff; padding:8px; border-radius:4px; }
-  .item.owned { background:#f7fbf8; }
-  .item.sel { background:#f1f5ff; border-color:#bfd0f5; }
-  .item .t { font-size:12px; color:var(--muted); }
+  .items { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap:8px; max-height:420px; overflow:auto; border:1px solid var(--line); padding:8px; background:#12161c; }
+  .item { border:1px solid var(--line); background:#181d23; padding:8px; border-radius:4px; }
+  .item.owned { background:#18211b; border-color:#2f4a38; }
+  .item.sel { background:#1a2536; border-color:#44628f; }
+  .item .t { font-size:12px; color:var(--muted); word-break: break-word; }
   .item .n { font-weight:700; margin:2px 0 6px; }
   .item .actions { display:flex; gap:6px; align-items:center; justify-content:space-between; margin-top:6px; }
   .small { font-size:12px; color:var(--muted); }
   .owned { display:flex; flex-wrap:wrap; gap:6px; }
-  .chip { border:1px solid var(--line); background:#fafafa; padding:4px 7px; border-radius:3px; font-size:12px; }
+  .chip { border:1px solid var(--line); background:#14181e; padding:4px 7px; border-radius:3px; font-size:12px; }
   .chip button { padding:0 4px; margin-left:6px; border:0; background:transparent; color:#888; }
   .chip button:hover { color:var(--danger); background:transparent; }
   #status { margin-top:10px; min-height:18px; color:var(--muted); font-size:12px; }
   #status.ok { color: var(--ok); }
-  #status.err { color: var(--danger); }
-  .log { width:100%; min-height:90px; resize:vertical; font-size:12px; color:#444; }
+  #status.err { color: #ff8b8b; }
+  .log { width:100%; min-height:90px; resize:vertical; font-size:12px; color:#c8d2dd; background:#12161b; }
   .split { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
   @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
 </style>
@@ -182,9 +182,21 @@ async function selectPlayer(userId, announce) {
   selectedId = userId; selectedItems = new Set(); renderPlayers();
   try {
     detail = await apiJson('/v2/admin/player', { user: userId });
+    if (!Array.isArray(detail.catalog) || detail.catalog.length === 0) {
+      try { detail.catalog = await apiJson('/v2/admin/catalog'); } catch {}
+    }
     renderDetail();
     if (announce) setStatus('Selected ' + detail.display_name + '.', 'ok');
-  } catch (e) { setStatus('Failed to load player: ' + e.message, 'err'); }
+  } catch (e) {
+    setStatus('Failed to load player details (is backend deployed?): ' + e.message, 'err');
+    // Fallback: still show basic info from list
+    const p = players.find(x => x.user_id === userId);
+    if (p) {
+      detail = { ...p, inventory: [], catalog: [], avatar: null };
+      try { detail.catalog = await apiJson('/v2/admin/catalog'); } catch {}
+      renderDetail();
+    }
+  }
 }
 
 function renderDetail() {
@@ -374,19 +386,40 @@ function renderOwned() {
   }
 }
 
+function captureCurrencyForm() {
+  return {
+    nuts: $('nutsInput')?.value,
+    coins: $('coinsInput')?.value,
+    mode: $('currencyMode')?.value,
+  };
+}
+function restoreCurrencyForm(state) {
+  if (!state) return;
+  if ($('nutsInput') && state.nuts != null) $('nutsInput').value = state.nuts;
+  if ($('coinsInput') && state.coins != null) $('coinsInput').value = state.coins;
+  if ($('currencyMode') && state.mode) $('currencyMode').value = state.mode;
+}
+
 async function applyCurrency() {
   const mode = $('currencyMode').value;
   await quickCurrency({ coins: Number($('nutsInput').value || 0), gems: Number($('coinsInput').value || 0), set: mode === 'set' });
 }
 async function quickCurrency({coins=0, gems=0, set=false}) {
   if (!detail) return;
+  const form = captureCurrencyForm();
   setStatus('Updating currency...');
   try {
     const params = { user: detail.user_id, coins: String(coins), gems: String(gems) };
     if (set) params.set = 'true';
     const data = await apiJson('/v2/admin/grant', params, 'POST');
+    detail.softCurrency = data.wallet.softCurrency;
+    detail.hardCurrency = data.wallet.hardCurrency;
+    const p = players.find(x => x.user_id === detail.user_id);
+    if (p) { p.softCurrency = detail.softCurrency; p.hardCurrency = detail.hardCurrency; }
     setStatus(`Currency updated: ${fmt(data.wallet.softCurrency)} nuts, ${fmt(data.wallet.hardCurrency)} coins.`, 'ok');
-    await loadPlayers();
+    renderPlayers();
+    renderDetail();
+    restoreCurrencyForm(form);
   } catch (e) { setStatus('Currency update failed: ' + e.message, 'err'); }
 }
 
