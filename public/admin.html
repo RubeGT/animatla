@@ -316,7 +316,7 @@ function wireDetail() {
   $('banBtn').onclick = toggleBan;
 }
 
-function owns(id) { return new Set(detail.inventory || []).includes(id); }
+function owns(id) { return new Set(detail.inventory || []).has(id); }
 function getFilteredItems() {
   const q = ($('itemSearch')?.value || '').trim().toLowerCase();
   const type = $('itemType')?.value || 'all';
