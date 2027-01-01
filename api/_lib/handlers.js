@@ -869,6 +869,28 @@ async function adminGrantItems(ctx) {
   return { user_id: user.id, display_name: user.displayName || '', inventory: updated, granted: requested };
 }
 
+async function adminRemoveItems(ctx) {
+  requireAdmin(ctx);
+  const { store, query, method } = ctx;
+  const params = Object.fromEntries(query.entries());
+  if (method === 'POST') Object.assign(params, parseObject(await readBody(ctx.req)));
+  const user = await findPlayer(store, params.user || params.user_id);
+  if (!user) throw new ApiError(404, 'player not found', 5);
+
+  const idsRaw = params.items ?? params.itemIDs ?? params.item ?? [];
+  const requested = (Array.isArray(idsRaw) ? idsRaw : String(idsRaw).split(','))
+    .map((s) => String(s).trim())
+    .filter(Boolean);
+  const removeAll = params.all === true || params.all === 'true' || params.all === '1';
+  if (requested.length === 0 && !removeAll) throw new ApiError(400, 'missing items', 3);
+
+  const inventory = await getInventory(store, user.id);
+  const removeSet = new Set(requested);
+  const updated = removeAll ? [] : inventory.filter((id) => !removeSet.has(id));
+  await setInventory(store, user.id, updated);
+  return { user_id: user.id, display_name: user.displayName || '', inventory: updated, removed: removeAll ? inventory : requested };
+}
+
 export async function handleRequest(ctx) {
   const { method, path, query } = ctx;
   await ensureSeed(ctx.store, ctx.cfg);
@@ -914,6 +936,7 @@ export async function handleRequest(ctx) {
   if (method === 'GET' && path === '/v2/admin/player') return adminPlayer(ctx);
   if ((method === 'GET' || method === 'POST') && path === '/v2/admin/grant') return adminGrant(ctx);
   if ((method === 'GET' || method === 'POST') && path === '/v2/admin/grant-items') return adminGrantItems(ctx);
+  if ((method === 'GET' || method === 'POST') && path === '/v2/admin/remove-items') return adminRemoveItems(ctx);
   if ((method === 'GET' || method === 'POST') && path === '/v2/admin/rename') return adminRename(ctx);
   if ((method === 'GET' || method === 'POST') && path === '/v2/admin/ban') return adminBan(ctx);
 

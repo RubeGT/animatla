@@ -3,223 +3,125 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Animal Company Admin</title>
+<title>Admin</title>
 <style>
-  :root {
-    color-scheme: dark;
-    --bg: #0b0f17;
-    --bg2: #121826;
-    --panel: #151c2b;
-    --panel2: #192233;
-    --line: #27324a;
-    --text: #eef3fb;
-    --muted: #93a1ba;
-    --accent: #7c8cff;
-    --accent2: #4ee6c2;
-    --gold: #ffcc5c;
-    --gem: #6ee7ff;
-    --danger: #ff6b7a;
-    --good: #59d98a;
-    --shadow: 0 10px 30px rgba(0,0,0,.28);
-  }
+  :root { --bg:#f6f7f9; --panel:#fff; --line:#d9dde3; --text:#1f2937; --muted:#667085; --accent:#2563eb; --danger:#c0392b; --ok:#1a7f46; }
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font: 14px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    color: var(--text);
-    background:
-      radial-gradient(1000px 500px at 10% -10%, rgba(124,140,255,.22), transparent 60%),
-      radial-gradient(800px 400px at 100% 0%, rgba(78,230,194,.12), transparent 55%),
-      linear-gradient(180deg, #090d14, var(--bg));
-    min-height: 100vh;
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.4 Arial, Helvetica, sans-serif; }
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 16px; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  p { margin: 0; color: var(--muted); }
+  .top { display:flex; gap:12px; justify-content:space-between; align-items:end; flex-wrap:wrap; margin-bottom:14px; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  input, select, button, textarea {
+    font: inherit; color: inherit; background:#fff; border:1px solid var(--line); border-radius:4px; padding:7px 9px;
   }
-  .shell { max-width: 1280px; margin: 0 auto; padding: 24px; }
-  .hero {
-    display: flex; justify-content: space-between; gap: 16px; align-items: end;
-    margin-bottom: 20px; flex-wrap: wrap;
-  }
-  .eyebrow { color: var(--accent2); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 6px; }
-  h1 { margin: 0; font-size: 32px; line-height: 1.1; letter-spacing: -.02em; }
-  .hero p { margin: 6px 0 0; color: var(--muted); }
-  .keybar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  input, select {
-    background: #0f1520; color: var(--text); border: 1px solid var(--line);
-    border-radius: 10px; padding: 10px 12px; font: inherit; outline: none;
-  }
-  input:focus, select:focus { border-color: #5162d8; box-shadow: 0 0 0 3px rgba(124,140,255,.12); }
-  .keybar input { width: 280px; }
-  button {
-    border: 0; border-radius: 10px; padding: 10px 14px; font: inherit; font-weight: 700;
-    cursor: pointer; color: white; background: linear-gradient(135deg, #6f7dff, #5a67e8);
-    box-shadow: 0 6px 18px rgba(90,103,232,.28); transition: transform .08s ease, filter .15s ease;
-  }
-  button:hover { filter: brightness(1.07); }
-  button:active { transform: translateY(1px); }
-  button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
-  button.ghost { background: #1a2335; box-shadow: none; border: 1px solid var(--line); color: var(--text); }
-  button.danger { background: linear-gradient(135deg, #ff7282, #e14d61); box-shadow: 0 6px 18px rgba(225,77,97,.22); }
-  button.good { background: linear-gradient(135deg, #45c97a, #2ea865); box-shadow: 0 6px 18px rgba(46,168,101,.2); }
-  .grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; }
-  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } .keybar input { width: 100%; } }
-  .panel {
-    background: linear-gradient(180deg, rgba(255,255,255,.02), transparent 30%), var(--panel);
-    border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden;
-  }
-  .panel-h {
-    padding: 16px 18px; border-bottom: 1px solid var(--line);
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-  }
-  .panel-h h2 { margin: 0; font-size: 14px; letter-spacing: .02em; }
-  .panel-h .sub { color: var(--muted); font-size: 12px; }
-  .panel-b { padding: 16px 18px; }
-  .players { display: flex; flex-direction: column; gap: 10px; max-height: 72vh; overflow: auto; padding: 14px; }
-  .player {
-    display: flex; gap: 12px; align-items: center; width: 100%; text-align: left;
-    background: var(--panel2); border: 1px solid #24314a; padding: 12px; border-radius: 14px;
-    box-shadow: none; color: var(--text);
-  }
-  .player:hover { border-color: #3c4f78; filter: none; }
-  .player.selected { border-color: var(--accent); background: linear-gradient(180deg, rgba(124,140,255,.14), rgba(124,140,255,.04)), var(--panel2); }
-  .avatar {
-    width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
-    font-weight: 800; font-size: 16px; flex: 0 0 auto;
-    background: linear-gradient(135deg, #5563d8, #35b7a0); color: white;
-  }
-  .player.banned .avatar { background: linear-gradient(135deg, #7a3a45, #4a2a34); color: #ffb0b8; }
-  .pmeta { min-width: 0; flex: 1; }
-  .pname { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .psub { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-  .pill {
-    font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 999px;
-    background: #1a2a22; color: #7ee2a7; border: 1px solid #244334; white-space: nowrap;
-  }
-  .pill.bad { background: #2a1a1f; color: #ff9aa6; border-color: #4a2630; }
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 18px; }
+  button { cursor:pointer; background:#f3f4f6; }
+  button:hover { background:#eceef2; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.primary:hover { background:#1f55c7; }
+  button.danger { color:var(--danger); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .layout { display:grid; grid-template-columns: 320px minmax(0,1fr); gap:14px; }
+  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:6px; }
+  .panel h2 { margin:0; font-size:14px; padding:10px 12px; border-bottom:1px solid var(--line); background:#fafafa; }
+  .panel .body { padding:12px; }
+  .players { max-height: 72vh; overflow:auto; }
+  .player { width:100%; text-align:left; border:0; border-bottom:1px solid #eceef2; background:#fff; padding:10px 12px; border-radius:0; }
+  .player:hover { background:#f7f8fa; }
+  .player.active { background:#eef4ff; }
+  .player .name { font-weight:700; }
+  .player .meta { color:var(--muted); font-size:12px; margin-top:2px; }
+  .pill { display:inline-block; padding:1px 6px; border-radius:10px; font-size:11px; border:1px solid var(--line); color:var(--muted); }
+  .pill.bad { color:#a1261a; border-color:#e7c7c3; background:#fbf1f0; }
+  .stats { display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:10px; margin-bottom:12px; }
   @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, minmax(0,1fr)); } }
-  .stat { background: #101725; border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
-  .stat .k { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
-  .stat .v { font-size: 22px; font-weight: 800; }
-  .stat.gold .v { color: var(--gold); }
-  .stat.gem .v { color: var(--gem); }
-  .section { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
-  .section h3 { margin: 0 0 12px; font-size: 14px; }
-  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .row > * { flex: 0 0 auto; }
-  .grow { flex: 1 1 180px; }
-  .slider-wrap { background: #101725; border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-  .slider-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 8px; }
-  .slider-top label { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
-  .slider-top .val { font-size: 24px; font-weight: 800; }
-  .slider-top .val.gold { color: var(--gold); }
-  .slider-top .val.gem { color: var(--gem); }
-  input[type=range] { width: 100%; padding: 0; border: 0; background: transparent; accent-color: var(--accent); }
-  input[type=range].gold { accent-color: var(--gold); }
-  input[type=range].gem { accent-color: var(--gem); }
-  .check { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); font-size: 13px; margin: 4px 0 14px; }
-  .check input { width: 16px; height: 16px; }
-  .catalog-tools { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-  .catalog-tools input, .catalog-tools select { flex: 1 1 160px; }
-  .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; max-height: 420px; overflow: auto; padding-right: 4px; }
-  .item {
-    background: #101725; border: 1px solid #24314a; border-radius: 14px; padding: 12px;
-    display: flex; flex-direction: column; gap: 8px; min-height: 112px;
-  }
-  .item.owned { border-color: #2e6b52; background: linear-gradient(180deg, rgba(89,217,138,.07), transparent 50%), #101725; }
-  .item.selected { border-color: #7c8cff; box-shadow: inset 0 0 0 1px rgba(124,140,255,.35); }
-  .item-top { display: flex; justify-content: space-between; gap: 8px; align-items: start; }
-  .item-name { font-weight: 700; font-size: 13px; line-height: 1.3; }
-  .item-type { color: var(--muted); font-size: 11px; margin-top: 3px; }
-  .tag { font-size: 10px; font-weight: 800; padding: 4px 7px; border-radius: 999px; white-space: nowrap; }
-  .tag.owned { background: #173126; color: #7ee2a7; border: 1px solid #285442; }
-  .tag.price { background: #241f10; color: #ffd47a; border: 1px solid #4a3d18; }
-  .item button { margin-top: auto; padding: 8px 10px; font-size: 12px; }
-  .owned-list { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip {
-    background: #101725; border: 1px solid #2a3957; color: #d7e3f7;
-    padding: 6px 10px; border-radius: 999px; font-size: 12px;
-  }
-  .muted { color: var(--muted); }
-  .empty { padding: 28px; text-align: center; color: var(--muted); border: 1px dashed #2a3650; border-radius: 14px; background: #101725; }
-  #status { margin-top: 14px; min-height: 20px; color: var(--muted); font-size: 13px; }
-  #status.ok { color: #7ee2a7; }
-  #status.err { color: #ff9aa6; }
-  .danger-zone { background: rgba(255,107,122,.05); border: 1px solid rgba(255,107,122,.2); border-radius: 14px; padding: 14px; }
+  .stat { border:1px solid var(--line); border-radius:4px; padding:10px; background:#fafafa; }
+  .stat .k { color:var(--muted); font-size:12px; }
+  .stat .v { font-size:20px; font-weight:700; margin-top:2px; }
+  .section { border-top:1px solid var(--line); padding-top:12px; margin-top:12px; }
+  .section h3 { margin:0 0 8px; font-size:14px; }
+  .field { display:flex; flex-direction:column; gap:4px; min-width:140px; }
+  .field label { font-size:12px; color:var(--muted); }
+  .items { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap:8px; max-height:420px; overflow:auto; border:1px solid var(--line); padding:8px; background:#fcfcfd; }
+  .item { border:1px solid var(--line); background:#fff; padding:8px; border-radius:4px; }
+  .item.owned { background:#f7fbf8; }
+  .item.sel { background:#f1f5ff; border-color:#bfd0f5; }
+  .item .t { font-size:12px; color:var(--muted); }
+  .item .n { font-weight:700; margin:2px 0 6px; }
+  .item .actions { display:flex; gap:6px; align-items:center; justify-content:space-between; margin-top:6px; }
+  .small { font-size:12px; color:var(--muted); }
+  .owned { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { border:1px solid var(--line); background:#fafafa; padding:4px 7px; border-radius:3px; font-size:12px; }
+  .chip button { padding:0 4px; margin-left:6px; border:0; background:transparent; color:#888; }
+  .chip button:hover { color:var(--danger); background:transparent; }
+  #status { margin-top:10px; min-height:18px; color:var(--muted); font-size:12px; }
+  #status.ok { color: var(--ok); }
+  #status.err { color: var(--danger); }
+  .log { width:100%; min-height:90px; resize:vertical; font-size:12px; color:#444; }
+  .split { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+  @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-  <div class="shell">
-    <div class="hero">
-      <div>
-        <div class="eyebrow">Animal Company Backend</div>
-        <h1>Admin Control Room</h1>
-        <p>Manage players, currency, cosmetics, and bans from one place.</p>
-      </div>
-      <div class="keybar">
-        <input id="key" type="password" placeholder="Admin key (NAKAMA_SERVER_KEY)" autocomplete="off">
-        <button id="loadBtn">Load players</button>
-      </div>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Animal Company admin</h1>
+      <p>Manage players, currency, cosmetics, and bans.</p>
     </div>
-
-    <div class="grid">
-      <div class="panel">
-        <div class="panel-h">
-          <div>
-            <h2>Players</h2>
-            <div class="sub" id="playerCount">Not loaded</div>
-          </div>
-          <button class="ghost" id="refreshBtn">Refresh</button>
-        </div>
-        <div class="players" id="players">
-          <div class="empty">Enter your key and load players.</div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-h">
-          <div>
-            <h2 id="selTitle">No player selected</h2>
-            <div class="sub" id="selSub">Pick a player to manage their account.</div>
-          </div>
-          <div id="banBadge"></div>
-        </div>
-        <div class="panel-b" id="detail">
-          <div class="empty">Select a player from the list.</div>
-        </div>
-      </div>
+    <div class="row">
+      <input id="key" type="password" placeholder="Admin key" style="width:240px">
+      <button class="primary" id="loadBtn">Load</button>
+      <button id="refreshBtn">Refresh</button>
     </div>
-    <div id="status"></div>
   </div>
+
+  <div class="layout">
+    <div class="panel">
+      <h2>Players</h2>
+      <div class="body" style="padding-bottom:8px">
+        <div class="row" style="margin-bottom:8px">
+          <input id="playerSearch" placeholder="Search players" style="flex:1; min-width:120px">
+          <select id="playerSort">
+            <option value="seen">Sort: last seen</option>
+            <option value="name">Sort: name</option>
+            <option value="nuts">Sort: nuts</option>
+            <option value="coins">Sort: coins</option>
+          </select>
+        </div>
+        <div class="small" id="playerCount">Not loaded.</div>
+      </div>
+      <div class="players" id="players"></div>
+    </div>
+
+    <div class="panel">
+      <h2 id="selTitle">No player selected</h2>
+      <div class="body" id="detail">
+        <p>Select a player.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="status"></div>
+</div>
 
 <script>
 const $ = (id) => document.getElementById(id);
-let players = [];
-let selectedId = null;
-let detail = null;
-let selectedItems = new Set();
-
+let players = [], selectedId = null, detail = null, selectedItems = new Set(), logs = [];
 $('key').value = localStorage.getItem('ac_admin_key') || '';
 
-function setStatus(msg, kind='') {
-  const el = $('status');
-  el.textContent = msg;
-  el.className = kind;
+function setStatus(msg, kind='') { $('status').textContent = msg; $('status').className = kind; log(msg); }
+function log(msg) {
+  const line = `[${new Date().toLocaleTimeString()}] ${msg}`;
+  logs.unshift(line); logs = logs.slice(0, 30);
+  const el = $('logBox'); if (el) el.value = logs.join('\n');
 }
-function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fmt(n) { return Number(n || 0).toLocaleString(); }
-function ago(iso) {
-  if (!iso) return 'never';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString();
-}
-function initials(name) {
-  const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
-  return ((parts[0]?.[0] || '?') + (parts[1]?.[0] || '')).toUpperCase();
-}
-function api(path, params={}) {
-  const q = new URLSearchParams({ key: $('key').value.trim(), ...params });
-  return `${location.origin}${path}?${q}`;
-}
+function ago(iso) { if (!iso) return 'never'; const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString(); }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function api(path, params={}) { const q = new URLSearchParams({ key: $('key').value.trim(), ...params }); return `${location.origin}${path}?${q}`; }
 async function apiJson(path, params={}, method='GET') {
   const res = await fetch(api(path, params), { method });
   const data = await res.json().catch(() => ({}));
@@ -229,193 +131,189 @@ async function apiJson(path, params={}, method='GET') {
 
 async function loadPlayers() {
   const key = $('key').value.trim();
-  if (!key) return setStatus('Enter your admin key first.', 'err');
+  if (!key) return setStatus('Enter admin key.', 'err');
   localStorage.setItem('ac_admin_key', key);
   setStatus('Loading players...');
   try {
     players = await apiJson('/v2/admin/players', { full: '1' });
-    $('playerCount').textContent = `${players.length} player${players.length === 1 ? '' : 's'}`;
     renderPlayers();
-    setStatus(`Loaded ${players.length} player${players.length === 1 ? '' : 's'}.`, 'ok');
+    setStatus(`Loaded ${players.length} players.`, 'ok');
     if (selectedId) await selectPlayer(selectedId, false);
-  } catch (e) {
-    setStatus(`Load failed: ${e.message}`, 'err');
-  }
+  } catch (e) { setStatus('Load failed: ' + e.message, 'err'); }
+}
+
+function getSortedPlayers() {
+  const q = $('playerSearch').value.trim().toLowerCase();
+  const sort = $('playerSort').value;
+  let list = players.filter(p => !q || (p.display_name||'').toLowerCase().includes(q) || (p.user_id||'').toLowerCase().includes(q) || (p.custom_id||'').toLowerCase().includes(q));
+  list.sort((a,b) => {
+    if (sort === 'name') return (a.display_name||'').localeCompare(b.display_name||'');
+    if (sort === 'nuts') return (b.softCurrency||0) - (a.softCurrency||0);
+    if (sort === 'coins') return (b.hardCurrency||0) - (a.hardCurrency||0);
+    return new Date(b.update_time||0) - new Date(a.update_time||0);
+  });
+  return list;
 }
 
 function renderPlayers() {
+  const list = getSortedPlayers();
+  $('playerCount').textContent = `${list.length} shown / ${players.length} total`;
   const box = $('players');
   box.innerHTML = '';
-  if (!players.length) {
-    box.innerHTML = '<div class="empty">No Quest players found yet. A player appears after they log in.</div>';
-    return;
-  }
-  for (const p of players) {
+  if (!list.length) { box.innerHTML = '<div class="body small">No players found.</div>'; return; }
+  for (const p of list) {
     const btn = document.createElement('button');
-    btn.className = 'player' + (p.user_id === selectedId ? ' selected' : '') + (p.banned ? ' banned' : '');
+    btn.className = 'player' + (p.user_id === selectedId ? ' active' : '');
     btn.innerHTML = `
-      <div class="avatar">${esc(initials(p.display_name))}</div>
-      <div class="pmeta">
-        <div class="pname">${esc(p.display_name)}</div>
-        <div class="psub">${fmt(p.softCurrency)} nuts · ${fmt(p.hardCurrency)} coins</div>
-        <div class="psub">Last seen ${esc(ago(p.update_time))}</div>
-      </div>
-      <span class="pill ${p.banned ? 'bad' : ''}">${p.banned ? 'Banned' : 'Active'}</span>
-    `;
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div>
+          <div class="name">${esc(p.display_name)}</div>
+          <div class="meta">${fmt(p.softCurrency)} nuts / ${fmt(p.hardCurrency)} coins</div>
+          <div class="meta">Last seen: ${esc(ago(p.update_time))}</div>
+        </div>
+        ${p.banned ? '<span class="pill bad">banned</span>' : '<span class="pill">active</span>'}
+      </div>`;
     btn.onclick = () => selectPlayer(p.user_id, true);
     box.appendChild(btn);
   }
 }
 
 async function selectPlayer(userId, announce) {
-  selectedId = userId;
-  selectedItems = new Set();
-  renderPlayers();
+  selectedId = userId; selectedItems = new Set(); renderPlayers();
   try {
     detail = await apiJson('/v2/admin/player', { user: userId });
     renderDetail();
-    if (announce) setStatus(`Selected ${detail.display_name}.`, 'ok');
-  } catch (e) {
-    setStatus(`Failed to load player: ${e.message}`, 'err');
-  }
+    if (announce) setStatus('Selected ' + detail.display_name + '.', 'ok');
+  } catch (e) { setStatus('Failed to load player: ' + e.message, 'err'); }
 }
 
 function renderDetail() {
   if (!detail) return;
-  $('selTitle').textContent = detail.display_name;
-  $('selSub').textContent = `ID ${detail.user_id} · ${detail.custom_id ? 'Meta/custom: ' + detail.custom_id : 'no custom id'} · last seen ${ago(detail.update_time)}`;
-  $('banBadge').innerHTML = `<span class="pill ${detail.banned ? 'bad' : ''}">${detail.banned ? 'Banned' : 'Active'}</span>`;
-
-  const owned = new Set(detail.inventory || []);
-  const items = detail.catalog || [];
-  const typeOptions = ['all', ...Array.from(new Set(items.map(i => i.type))).sort()];
-
+  $('selTitle').textContent = detail.display_name + (detail.banned ? ' (banned)' : '');
+  const typeOptions = ['all', ...Array.from(new Set((detail.catalog||[]).map(i => i.type))).sort()];
   $('detail').innerHTML = `
     <div class="stats">
-      <div class="stat gold"><div class="k">Nuts</div><div class="v" id="statCoins">${fmt(detail.softCurrency)}</div></div>
-      <div class="stat gem"><div class="k">Coins</div><div class="v" id="statGems">${fmt(detail.hardCurrency)}</div></div>
-      <div class="stat"><div class="k">Owned cosmetics</div><div class="v">${fmt((detail.inventory||[]).length)}</div></div>
-      <div class="stat"><div class="k">Account</div><div class="v" style="font-size:16px">${detail.banned ? '<span style="color:#ff9aa6">Banned</span>' : '<span style="color:#7ee2a7">Active</span>'}</div></div>
+      <div class="stat"><div class="k">Nuts</div><div class="v">${fmt(detail.softCurrency)}</div></div>
+      <div class="stat"><div class="k">Coins</div><div class="v">${fmt(detail.hardCurrency)}</div></div>
+      <div class="stat"><div class="k">Cosmetics owned</div><div class="v">${fmt((detail.inventory||[]).length)}</div></div>
+      <div class="stat"><div class="k">Status</div><div class="v" style="font-size:16px">${detail.banned ? 'Banned' : 'Active'}</div></div>
     </div>
+    <div class="small">User ID: ${esc(detail.user_id)} | custom_id: ${esc(detail.custom_id || '-')} | created: ${esc(ago(detail.create_time))} | last seen: ${esc(ago(detail.update_time))}</div>
 
-    <div class="section" style="margin-top:0;padding-top:0;border-top:0">
+    <div class="section">
       <h3>Currency</h3>
-      <div class="slider-wrap">
-        <div class="slider-top"><label for="coinsRange">Nuts to grant</label><div class="val gold" id="coinsVal">500</div></div>
-        <input id="coinsRange" class="gold" type="range" min="0" max="20000" step="50" value="500">
-      </div>
-      <div class="slider-wrap">
-        <div class="slider-top"><label for="gemsRange">Coins to grant</label><div class="val gem" id="gemsVal">500</div></div>
-        <input id="gemsRange" class="gem" type="range" min="0" max="10000" step="50" value="500">
-      </div>
-      <label class="check"><input id="setExact" type="checkbox"> Set exact balance instead of adding</label>
       <div class="row">
-        <button id="grantCurrencyBtn">Grant currency</button>
-        <button class="ghost" id="maxCoinsBtn">+10,000 nuts</button>
-        <button class="ghost" id="maxGemsBtn">+5,000 coins</button>
+        <div class="field"><label for="nutsInput">Nuts</label><input id="nutsInput" type="number" value="500" step="50" min="0"></div>
+        <div class="field"><label for="coinsInput">Coins</label><input id="coinsInput" type="number" value="500" step="50" min="0"></div>
+        <div class="field"><label for="currencyMode">Mode</label>
+          <select id="currencyMode"><option value="add">Add amount</option><option value="set">Set exact balance</option></select>
+        </div>
+        <div class="field"><label>&nbsp;</label><button class="primary" id="grantCurrencyBtn">Apply</button></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="pNuts1000">+1,000 nuts</button>
+        <button id="pNuts10000">+10,000 nuts</button>
+        <button id="pCoins500">+500 coins</button>
+        <button id="pCoins5000">+5,000 coins</button>
+        <button id="zeroNuts">Set nuts to 0</button>
+        <button id="zeroCoins">Set coins to 0</button>
       </div>
     </div>
 
     <div class="section">
-      <h3>Give cosmetics</h3>
-      <div class="catalog-tools">
-        <input id="itemSearch" class="grow" type="text" placeholder="Search items by name or id...">
-        <select id="itemType">
-          ${typeOptions.map(t => `<option value="${esc(t)}">${esc(t === 'all' ? 'All types' : t)}</option>`).join('')}
-        </select>
+      <h3>Cosmetics</h3>
+      <div class="row" style="margin-bottom:8px">
+        <input id="itemSearch" placeholder="Search by name/id/type" style="flex:1;min-width:160px">
+        <select id="itemType">${typeOptions.map(t => `<option value="${esc(t)}">${esc(t==='all'?'All types':t)}</option>`).join('')}</select>
         <select id="itemOwned">
-          <option value="all">All items</option>
-          <option value="missing">Not owned</option>
-          <option value="owned">Owned</option>
+          <option value="all">All</option>
+          <option value="missing">Missing only</option>
+          <option value="owned">Owned only</option>
         </select>
       </div>
-      <div class="row" style="margin-bottom:12px">
-        <button class="ghost" id="selectVisibleBtn">Select visible missing</button>
-        <button class="ghost" id="clearSelectionBtn">Clear selection</button>
-        <button class="good" id="grantSelectedBtn" disabled>Give selected (0)</button>
+      <div class="row" style="margin-bottom:8px">
+        <button id="selectVisible">Select visible missing</button>
+        <button id="selectAllMissing">Select all missing</button>
+        <button id="clearSel">Clear selection</button>
+        <button class="primary" id="grantSel" disabled>Give selected (0)</button>
+        <button id="removeSel" disabled>Remove selected (0)</button>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <button id="giveAllMissing">Give all missing items</button>
+        <button class="danger" id="removeAll">Remove all cosmetics</button>
       </div>
       <div class="items" id="itemsGrid"></div>
     </div>
 
-    <div class="section">
-      <h3>Owned cosmetics (${(detail.inventory||[]).length})</h3>
-      <div class="owned-list" id="ownedList"></div>
-    </div>
-
-    <div class="section">
-      <h3>Player name</h3>
-      <div class="row">
-        <input id="renameInput" class="grow" type="text" placeholder="Display name" value="${esc(detail.display_name.startsWith('Meta ') ? '' : detail.display_name)}" maxlength="64">
-        <button class="ghost" id="saveNameBtn">Save name</button>
+    <div class="section split">
+      <div>
+        <h3>Owned cosmetics</h3>
+        <div class="owned" id="ownedList"></div>
       </div>
-    </div>
-
-    <div class="section">
-      <h3>Danger zone</h3>
-      <div class="danger-zone row" style="justify-content:space-between">
-        <div>
-          <div style="font-weight:700">${detail.banned ? 'This player is banned' : 'Ban this player'}</div>
-          <div class="muted" style="font-size:12px;margin-top:4px">${detail.banned ? 'They cannot log in until unbanned.' : 'Banned players get "user is banned" on login.'}</div>
+      <div>
+        <h3>Player / tools</h3>
+        <div class="row" style="margin-bottom:8px">
+          <input id="renameInput" placeholder="Display name" value="${esc(detail.display_name.startsWith('Meta ') ? '' : detail.display_name)}" style="flex:1;min-width:140px">
+          <button id="saveNameBtn">Save name</button>
         </div>
-        <button id="banBtn" class="${detail.banned ? 'good' : 'danger'}">${detail.banned ? 'Unban player' : 'Ban player'}</button>
+        <div class="row" style="margin-bottom:8px">
+          <button id="copyIdBtn">Copy user ID</button>
+          <button id="copyJsonBtn">Copy player JSON</button>
+          <button id="refreshPlayerBtn">Refresh player</button>
+        </div>
+        <div class="row">
+          <button class="${detail.banned ? '' : 'danger'}" id="banBtn">${detail.banned ? 'Unban player' : 'Ban player'}</button>
+        </div>
       </div>
+    </div>
+
+    <div class="section">
+      <h3>Action log</h3>
+      <textarea id="logBox" class="log" readonly></textarea>
     </div>
   `;
 
-  const coinsRange = $('coinsRange');
-  const gemsRange = $('gemsRange');
-  const sync = () => { $('coinsVal').textContent = fmt(coinsRange.value); $('gemsVal').textContent = fmt(gemsRange.value); };
-  coinsRange.oninput = sync; gemsRange.oninput = sync; sync();
+  wireDetail();
+  renderItems();
+  renderOwned();
+  log('Player view loaded.');
+}
 
-  $('maxCoinsBtn').onclick = () => { coinsRange.value = 10000; sync(); };
-  $('maxGemsBtn').onclick = () => { gemsRange.value = 5000; sync(); };
-  $('grantCurrencyBtn').onclick = grantCurrency;
-  $('saveNameBtn').onclick = saveName;
-  $('banBtn').onclick = toggleBan;
+function wireDetail() {
+  $('grantCurrencyBtn').onclick = applyCurrency;
+  $('pNuts1000').onclick = () => quickCurrency({coins:1000});
+  $('pNuts10000').onclick = () => quickCurrency({coins:10000});
+  $('pCoins500').onclick = () => quickCurrency({gems:500});
+  $('pCoins5000').onclick = () => quickCurrency({gems:5000});
+  $('zeroNuts').onclick = () => quickCurrency({coins:0, set:true});
+  $('zeroCoins').onclick = () => quickCurrency({gems:0, set:true});
   $('itemSearch').oninput = renderItems;
   $('itemType').onchange = renderItems;
   $('itemOwned').onchange = renderItems;
-  $('selectVisibleBtn').onclick = () => {
-    const owned = new Set(detail.inventory || []);
-    for (const item of getFilteredItems()) {
-      if (!owned.has(item.id)) selectedItems.add(item.id);
-    }
-    renderItems();
-  };
-  $('clearSelectionBtn').onclick = () => { selectedItems.clear(); renderItems(); };
-  $('grantSelectedBtn').onclick = grantSelectedItems;
-
-  renderItems();
-  renderOwned();
+  $('selectVisible').onclick = () => { for (const i of getFilteredItems()) if (!owns(i.id)) selectedItems.add(i.id); renderItems(); };
+  $('selectAllMissing').onclick = () => { for (const i of (detail.catalog||[])) if (!owns(i.id)) selectedItems.add(i.id); renderItems(); };
+  $('clearSel').onclick = () => { selectedItems.clear(); renderItems(); };
+  $('grantSel').onclick = grantSelected;
+  $('removeSel').onclick = removeSelected;
+  $('giveAllMissing').onclick = giveAllMissing;
+  $('removeAll').onclick = removeAllCosmetics;
+  $('saveNameBtn').onclick = saveName;
+  $('copyIdBtn').onclick = async () => { await navigator.clipboard.writeText(detail.user_id); setStatus('Copied user ID.', 'ok'); };
+  $('copyJsonBtn').onclick = async () => { await navigator.clipboard.writeText(JSON.stringify(detail, null, 2)); setStatus('Copied player JSON.', 'ok'); };
+  $('refreshPlayerBtn').onclick = () => selectPlayer(detail.user_id, true);
+  $('banBtn').onclick = toggleBan;
 }
 
-function renderOwned() {
-  const owned = new Set(detail.inventory || []);
-  const byId = new Map((detail.catalog || []).map(i => [i.id, i]));
-  const box = $('ownedList');
-  box.innerHTML = '';
-  const ids = (detail.inventory || []).filter(id => byId.has(id));
-  if (!ids.length) { box.innerHTML = '<span class="muted">No catalog cosmetics owned yet.</span>'; return; }
-  for (const id of ids) {
-    const item = byId.get(id);
-    const chip = document.createElement('span');
-    chip.className = 'chip';
-    chip.textContent = item ? item.name : id;
-    chip.title = id;
-    box.appendChild(chip);
-  }
-}
-
+function owns(id) { return new Set(detail.inventory || []).includes(id); }
 function getFilteredItems() {
   const q = ($('itemSearch')?.value || '').trim().toLowerCase();
   const type = $('itemType')?.value || 'all';
   const ownedFilter = $('itemOwned')?.value || 'all';
-  const owned = new Set(detail?.inventory || []);
   return (detail?.catalog || []).filter(item => {
     if (type !== 'all' && item.type !== type) return false;
-    const isOwned = owned.has(item.id);
-    if (ownedFilter === 'owned' && !isOwned) return false;
-    if (ownedFilter === 'missing' && isOwned) return false;
+    const owned = owns(item.id);
+    if (ownedFilter === 'owned' && !owned) return false;
+    if (ownedFilter === 'missing' && owned) return false;
     if (q && !(item.name.toLowerCase().includes(q) || item.id.toLowerCase().includes(q) || item.type.toLowerCase().includes(q))) return false;
     return true;
   });
@@ -424,106 +322,149 @@ function getFilteredItems() {
 function renderItems() {
   const grid = $('itemsGrid');
   const items = getFilteredItems();
-  const owned = new Set(detail.inventory || []);
-  const validSelection = new Set([...selectedItems].filter(id => !owned.has(id)));
-  selectedItems = validSelection;
-  $('grantSelectedBtn').disabled = selectedItems.size === 0;
-  $('grantSelectedBtn').textContent = `Give selected (${selectedItems.size})`;
+  selectedItems = new Set([...selectedItems].filter(id => !owns(id)));
+  $('grantSel').disabled = selectedItems.size === 0;
+  $('removeSel').disabled = selectedItems.size === 0;
+  $('grantSel').textContent = `Give selected (${selectedItems.size})`;
+  $('removeSel').textContent = `Remove selected (${selectedItems.size})`;
   grid.innerHTML = '';
-  if (!items.length) { grid.innerHTML = '<div class="empty" style="grid-column:1/-1">No items match that filter.</div>'; return; }
+  if (!items.length) { grid.innerHTML = '<div class="small">No items match.</div>'; return; }
   for (const item of items) {
-    const isOwned = owned.has(item.id);
-    const isSel = selectedItems.has(item.id);
+    const owned = owns(item.id);
+    const sel = selectedItems.has(item.id);
     const el = document.createElement('div');
-    el.className = 'item' + (isOwned ? ' owned' : '') + (isSel ? ' selected' : '');
+    el.className = 'item' + (owned ? ' owned' : '') + (sel ? ' sel' : '');
     el.innerHTML = `
-      <div class="item-top">
-        <div style="display:flex;gap:10px;align-items:flex-start">
-          <input type="checkbox" class="pick" ${isOwned ? 'disabled' : ''} ${isSel ? 'checked' : ''} style="margin-top:3px;width:16px;height:16px;accent-color:#7c8cff">
-          <div>
-            <div class="item-name">${esc(item.name)}</div>
-            <div class="item-type">${esc(item.type)}</div>
-          </div>
+      <label class="row" style="gap:8px;align-items:flex-start">
+        <input type="checkbox" class="pick" ${owned ? 'disabled' : ''} ${sel ? 'checked' : ''}>
+        <div>
+          <div class="n">${esc(item.name)}</div>
+          <div class="t">${esc(item.type)} | ${esc(item.id)}</div>
         </div>
-        <span class="tag ${isOwned ? 'owned' : 'price'}">${isOwned ? 'Owned' : fmt(item.hardPrice) + 'c'}</span>
-      </div>
-      <button class="${isOwned ? 'ghost' : 'good'}" ${isOwned ? 'disabled' : ''} data-item="${esc(item.id)}">${isOwned ? 'Already owned' : 'Give item'}</button>
-    `;
+      </label>
+      <div class="actions">
+        <span class="small">${owned ? 'Owned' : fmt(item.hardPrice) + ' coins'}</span>
+        ${owned
+          ? `<button data-remove="${esc(item.id)}">Remove</button>`
+          : `<button data-give="${esc(item.id)}">Give</button>`}
+      </div>`;
     const cb = el.querySelector('.pick');
-    if (!isOwned) cb.onchange = () => { if (cb.checked) selectedItems.add(item.id); else selectedItems.delete(item.id); renderItems(); };
-    const btn = el.querySelector('button');
-    if (!isOwned) btn.onclick = () => grantItem(item);
+    if (!owned) cb.onchange = () => { cb.checked ? selectedItems.add(item.id) : selectedItems.delete(item.id); renderItems(); };
+    const give = el.querySelector('[data-give]');
+    const rem = el.querySelector('[data-remove]');
+    if (give) give.onclick = () => grantItems([item.id], `Gave ${item.name}.`);
+    if (rem) rem.onclick = () => removeItems([item.id], `Removed ${item.name}.`);
     grid.appendChild(el);
   }
 }
 
-async function grantCurrency() {
+function renderOwned() {
+  const box = $('ownedList');
+  const byId = new Map((detail.catalog||[]).map(i => [i.id, i]));
+  const ids = detail.inventory || [];
+  box.innerHTML = '';
+  if (!ids.length) { box.innerHTML = '<span class="small">No cosmetics.</span>'; return; }
+  for (const id of ids) {
+    const item = byId.get(id);
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.innerHTML = `${esc(item ? item.name : id)} <button title="Remove" data-id="${esc(id)}">x</button>`;
+    chip.querySelector('button').onclick = () => removeItems([id], `Removed ${item ? item.name : id}.`);
+    box.appendChild(chip);
+  }
+}
+
+async function applyCurrency() {
+  const mode = $('currencyMode').value;
+  await quickCurrency({ coins: Number($('nutsInput').value || 0), gems: Number($('coinsInput').value || 0), set: mode === 'set' });
+}
+async function quickCurrency({coins=0, gems=0, set=false}) {
   if (!detail) return;
-  const params = {
-    user: detail.user_id,
-    coins: $('coinsRange').value,
-    gems: $('gemsRange').value,
-  };
-  if ($('setExact').checked) params.set = 'true';
-  setStatus('Granting currency...');
+  setStatus('Updating currency...');
   try {
+    const params = { user: detail.user_id, coins: String(coins), gems: String(gems) };
+    if (set) params.set = 'true';
     const data = await apiJson('/v2/admin/grant', params, 'POST');
-    setStatus(`Updated ${detail.display_name}: ${fmt(data.wallet.softCurrency)} nuts, ${fmt(data.wallet.hardCurrency)} coins.`, 'ok');
+    setStatus(`Currency updated: ${fmt(data.wallet.softCurrency)} nuts, ${fmt(data.wallet.hardCurrency)} coins.`, 'ok');
     await loadPlayers();
-  } catch (e) { setStatus(`Grant failed: ${e.message}`, 'err'); }
+  } catch (e) { setStatus('Currency update failed: ' + e.message, 'err'); }
 }
 
-async function grantItem(item) {
-  if (!detail) return;
-  setStatus(`Giving ${item.name}...`);
+async function grantItems(ids, msg) {
+  if (!detail || !ids.length) return;
+  setStatus('Giving items...');
   try {
-    await apiJson('/v2/admin/grant-items', { user: detail.user_id, items: item.id }, 'POST');
-    selectedItems.delete(item.id);
-    setStatus(`Gave ${item.name} to ${detail.display_name}.`, 'ok');
+    await apiJson('/v2/admin/grant-items', { user: detail.user_id, items: ids.join(',') }, 'POST');
+    for (const id of ids) selectedItems.delete(id);
+    setStatus(msg || `Gave ${ids.length} items.`, 'ok');
     await loadPlayers();
-  } catch (e) { setStatus(`Failed to give item: ${e.message}`, 'err'); }
+  } catch (e) { setStatus('Give failed: ' + e.message, 'err'); }
 }
-
-async function grantSelectedItems() {
-  if (!detail || selectedItems.size === 0) return;
+async function removeItems(ids, msg) {
+  if (!detail || !ids.length) return;
+  setStatus('Removing items...');
+  try {
+    await apiJson('/v2/admin/remove-items', { user: detail.user_id, items: ids.join(',') }, 'POST');
+    for (const id of ids) selectedItems.delete(id);
+    setStatus(msg || `Removed ${ids.length} items.`, 'ok');
+    await loadPlayers();
+  } catch (e) { setStatus('Remove failed: ' + e.message, 'err'); }
+}
+async function grantSelected() {
+  const ids = [...selectedItems].filter(id => !owns(id));
+  if (!ids.length) return;
+  await grantItems(ids, `Gave ${ids.length} selected item(s).`);
+}
+async function removeSelected() {
   const ids = [...selectedItems];
-  setStatus(`Giving ${ids.length} item${ids.length === 1 ? '' : 's'}...`);
+  if (!ids.length) return;
+  if (!confirm(`Remove ${ids.length} selected item(s) from ${detail.display_name}?`)) return;
+  await removeItems(ids, `Removed ${ids.length} selected item(s).`);
+}
+async function giveAllMissing() {
+  const ids = (detail.catalog||[]).map(i => i.id).filter(id => !owns(id));
+  if (!ids.length) return setStatus('Player already owns all catalog items.', 'ok');
+  if (!confirm(`Give all ${ids.length} missing items to ${detail.display_name}?`)) return;
+  await grantItems(ids, `Gave ${ids.length} missing item(s).`);
+}
+async function removeAllCosmetics() {
+  if (!detail) return;
+  if (!confirm(`Remove ALL cosmetics from ${detail.display_name}?`)) return;
+  setStatus('Removing all cosmetics...');
   try {
-    const data = await apiJson('/v2/admin/grant-items', { user: detail.user_id, items: ids.join(',') }, 'POST');
+    await apiJson('/v2/admin/remove-items', { user: detail.user_id, all: 'true' }, 'POST');
     selectedItems.clear();
-    const count = (data.granted || ids).length;
-    setStatus(`Gave ${count} item${count === 1 ? '' : 's'} to ${detail.display_name}.`, 'ok');
+    setStatus('Removed all cosmetics.', 'ok');
     await loadPlayers();
-  } catch (e) { setStatus(`Failed to give items: ${e.message}`, 'err'); }
+  } catch (e) { setStatus('Remove failed: ' + e.message, 'err'); }
 }
 
 async function saveName() {
-  if (!detail) return;
   const name = $('renameInput').value.trim();
   if (!name) return setStatus('Type a name first.', 'err');
   setStatus('Saving name...');
   try {
-    const data = await apiJson('/v2/admin/rename', { user: detail.user_id, name }, 'POST');
-    setStatus(`Saved name "${data.display_name}".`, 'ok');
+    await apiJson('/v2/admin/rename', { user: detail.user_id, name }, 'POST');
+    setStatus('Saved name.', 'ok');
     await loadPlayers();
-  } catch (e) { setStatus(`Rename failed: ${e.message}`, 'err'); }
+  } catch (e) { setStatus('Rename failed: ' + e.message, 'err'); }
 }
-
 async function toggleBan() {
-  if (!detail) return;
   const next = !detail.banned;
-  if (next && !confirm(`Ban ${detail.display_name}? They will be unable to log in.`)) return;
-  setStatus(next ? 'Banning player...' : 'Unbanning player...');
+  if (next && !confirm(`Ban ${detail.display_name}?`)) return;
+  setStatus(next ? 'Banning...' : 'Unbanning...');
   try {
     await apiJson('/v2/admin/ban', { user: detail.user_id, banned: String(next) }, 'POST');
-    setStatus(`${next ? 'Banned' : 'Unbanned'} ${detail.display_name}.`, 'ok');
+    setStatus(next ? 'Player banned.' : 'Player unbanned.', 'ok');
     await loadPlayers();
-  } catch (e) { setStatus(`Ban action failed: ${e.message}`, 'err'); }
+  } catch (e) { setStatus('Ban action failed: ' + e.message, 'err'); }
 }
 
 $('loadBtn').onclick = loadPlayers;
 $('refreshBtn').onclick = loadPlayers;
-$('key').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadPlayers(); });
+$('key').addEventListener('keydown', e => { if (e.key === 'Enter') loadPlayers(); });
+$('playerSearch').addEventListener('input', renderPlayers);
+$('playerSort').addEventListener('change', renderPlayers);
 </script>
 </body>
 </html>
